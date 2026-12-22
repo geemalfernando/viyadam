@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
 import { CategoryBadge } from '@/components/charts';
 import { DraftEditor } from '@/components/DraftEditor';
@@ -24,6 +24,8 @@ export default function Review() {
   const drafts = useStore((s) => s.drafts);
   const hint = useStore((s) => s.draftHint);
   const items = useStore((s) => s.draftItems);
+  const photo = useStore((s) => s.draftPhoto);
+  const [bigPhoto, setBigPhoto] = useState(false);
   const [rows, setRows] = useState(() => toRows(drafts));
   const [open, setOpen] = useState<number | null>(null);
   const [split, setSplit] = useState(false);
@@ -58,6 +60,17 @@ export default function Review() {
           <Button icon="check" label={`Save ${formatRs(total)}`} busy={saving} disabled={rows.some((r) => r.draft.amount === 0)} onPress={() => void save()} />
         </>
       }>
+      {photo && (
+        <Pressable
+          role="button"
+          aria-expanded={bigPhoto}
+          accessibilityLabel={bigPhoto ? 'Make the bill photo small' : 'Make the bill photo big'}
+          onPress={() => setBigPhoto(!bigPhoto)}
+          style={{ flexDirection: bigPhoto ? 'column' : 'row', alignItems: bigPhoto ? 'stretch' : 'center', gap: 14, backgroundColor: t.paper, borderRadius: 20, padding: 12 }}>
+          <Image source={{ uri: photo }} resizeMode={bigPhoto ? 'contain' : 'cover'} style={{ width: bigPhoto ? '100%' : 64, height: bigPhoto ? 440 : 76, borderRadius: 12, backgroundColor: t.wash }} />
+          <Txt soft style={{ flex: bigPhoto ? undefined : 1 }}>{bigPhoto ? 'Tap to make it small again.' : 'Here is your bill. Tap to see it big and compare.'}</Txt>
+        </Pressable>
+      )}
       {hint && <Notice>{hint}</Notice>}
       {items && (
         <Button
