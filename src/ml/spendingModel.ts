@@ -16,7 +16,7 @@ export type SpendingForecast = {
   low: Cents;
   high: Cents;
   /** Bills we still expect this month, e.g. rent. */
-  upcoming: { note: string; amount: Cents }[];
+  upcoming: { note: string; amount: Cents; day: DayKey }[];
   /** Everyday spending we expect on each day that is still to come. Bills are not in here. */
   daily: { day: DayKey; amount: Cents }[];
   /** Days of history behind this forecast. */
@@ -102,7 +102,12 @@ function expectedBills(past: Expense[], today: DayKey) {
   return [...groups.values()].flatMap((list) => {
     const totalIn = (m: string) => list.filter((e) => monthOf(e.day) === m).reduce((s, e) => s + e.amount, 0);
     if (totalIn(month) > 0 || !totalIn(one) || !totalIn(two)) return [];
-    return [{ note: list[list.length - 1].note, amount: Math.round((totalIn(one) + totalIn(two)) / 2) }];
+    const last = list.reduce((a, b) => (b.day > a.day ? b : a));
+    // Expect it on the same date as last time. If that date has passed, expect it tomorrow.
+    const end = `${month}-${String(daysInMonth(month)).padStart(2, '0')}`;
+    const usual = [`${month}-${last.day.slice(8)}`, end].sort()[0];
+    const day = usual > today ? usual : [shiftDay(today, 1), end].sort()[0];
+    return [{ note: last.note, amount: Math.round((totalIn(one) + totalIn(two)) / 2), day }];
   });
 }
 

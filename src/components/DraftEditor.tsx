@@ -5,6 +5,7 @@ import { CATEGORIES } from '@/lib/categories';
 import { dayKey, dayTitle, shiftDay } from '@/lib/dates';
 import type { Draft } from '@/lib/expense';
 import { formatAmount, parseAmountInput } from '@/lib/money';
+import { CategoryBadge } from './charts';
 import { FONT, FONT_BOLD, useTheme } from './theme';
 import { Icon, IconButton, Txt } from './ui';
 
@@ -52,9 +53,10 @@ export function DraftEditor<T extends Draft>({ draft, onChange }: { draft: T; on
               aria-checked={on}
               accessibilityLabel={c.label}
               onPress={() => onChange({ ...draft, category: c.id })}
-              style={[styles.chip, { borderColor: on ? t.book : t.line, backgroundColor: on ? t.book : 'transparent' }]}>
-              <Icon name={c.icon} size={17} color={on ? t.onBook : t.soft} />
-              <Txt size={15} color={on ? t.onBook : t.ink}>{c.label}</Txt>
+              style={[styles.chip, { borderColor: on ? t.link : t.line, backgroundColor: on ? t.wash : 'transparent' }]}>
+              <CategoryBadge id={c.id} size={28} />
+              <Txt size={15} bold={on}>{c.label}</Txt>
+              {on && <Icon name="check" size={18} color={t.link} />}
             </Pressable>
           );
         })}
@@ -72,7 +74,7 @@ export function DraftEditor<T extends Draft>({ draft, onChange }: { draft: T; on
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
-  input: { minHeight: 50, borderWidth: 1.5, borderRadius: 4, paddingHorizontal: 12, fontSize: 17, fontFamily: FONT },
+  input: { minHeight: 50, borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 12, fontSize: 17, fontFamily: FONT },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 4, borderWidth: 1.5 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingLeft: 7, paddingRight: 12, borderRadius: 22, borderWidth: 1.5 },
 });

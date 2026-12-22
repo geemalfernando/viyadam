@@ -3,12 +3,12 @@ import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-spe
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { CategoryBadge } from '@/components/charts';
 import { Page } from '@/components/Page';
 import { FONT, useTheme } from '@/components/theme';
-import { Amount, Button, Icon, Notice, Rule, Sheet, Sign, Txt } from '@/components/ui';
+import { Amount, Button, Notice, Rule, Sheet, Txt } from '@/components/ui';
 import { actions, categoryModel, useStore } from '@/data/store';
 import type { VoiceLanguage } from '@/data/types';
-import { category } from '@/lib/categories';
 import { dayKey } from '@/lib/dates';
 import { goBack } from '@/lib/goBack';
 import { formatRs } from '@/lib/money';
@@ -98,7 +98,7 @@ export default function Add() {
 
   return (
     <Page
-      title="Say it or type it"
+      title="What did you buy?"
       onClose={goBack}
       footer={<Button label={drafts.length ? `Check and save ${formatRs(total)}` : 'Check and save'} disabled={drafts.length === 0 || listening} onPress={next} />}>
       <TextInput
@@ -114,7 +114,7 @@ export default function Add() {
         maxLength={1000}
         placeholder="lunch 450, bus 120 and tea 80"
         placeholderTextColor={t.soft}
-        style={{ minHeight: 110, fontFamily: FONT, fontSize: 22, lineHeight: 31, padding: 16, borderRadius: 4, borderWidth: 1.5, borderColor: listening ? t.link : t.line, outlineColor: t.link, backgroundColor: t.paper, color: t.ink, textAlignVertical: 'top' }}
+        style={{ minHeight: 110, fontFamily: FONT, fontSize: 22, lineHeight: 31, padding: 16, borderRadius: 14, borderWidth: 1.5, borderColor: listening ? t.link : t.line, outlineColor: t.link, backgroundColor: t.paper, color: t.ink, textAlignVertical: 'top' }}
       />
 
       <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
@@ -122,10 +122,10 @@ export default function Add() {
           style={{ flexGrow: 1 }}
           kind={listening ? 'danger' : 'quiet'}
           icon={listening ? 'stop' : 'microphone'}
-          label={listening ? 'Listening, tap to stop' : 'Speak'}
+          label={listening ? 'I’m listening. Tap to stop' : 'Speak'}
           onPress={() => (listening ? ExpoSpeechRecognitionModule.stop() : void listen(language))}
         />
-        <View role="radiogroup" accessibilityLabel="Voice language" style={{ flexDirection: 'row', borderWidth: 1.5, borderColor: t.line, borderRadius: 4, overflow: 'hidden' }}>
+        <View role="radiogroup" accessibilityLabel="Voice language" style={{ flexDirection: 'row', borderWidth: 1.5, borderColor: t.line, borderRadius: 14, overflow: 'hidden' }}>
           {LANGUAGES.map((l) => (
             <Pressable
               key={l.id}
@@ -141,13 +141,13 @@ export default function Add() {
       </View>
 
       {problem && <Notice tone="bad">{problem}</Notice>}
-      {text.trim() !== '' && drafts.length === 0 && !listening && <Notice>Add a price too, like “tea 80”.</Notice>}
+      {text.trim() !== '' && drafts.length === 0 && !listening && <Notice>How much was it? Add the price, like “tea 80”.</Notice>}
 
       {drafts.length > 0 && (
         <Sheet torn>
           {drafts.map((d, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 38 }}>
-              <Icon name={category(d.category).icon} size={19} color={t.soft} />
+            <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 46 }}>
+              <CategoryBadge id={d.category} size={34} />
               <Txt style={{ flex: 1 }}>{d.note || 'No name yet'}</Txt>
               <Amount cents={d.amount} />
             </View>
@@ -155,11 +155,11 @@ export default function Add() {
           <Rule />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Txt bold style={{ flex: 1 }}>Total</Txt>
-            <Sign bold size={26}>{formatRs(total)}</Sign>
+            <Txt bold size={24}>{formatRs(total)}</Txt>
           </View>
         </Sheet>
       )}
-      {text === '' && <Txt soft>You can add many things at once. “3 buns 80 each” and “yesterday” work too.</Txt>}
+      {text === '' && <Txt soft>Talk like you would to a friend. You can add many things at once, and “3 buns 80 each” or “yesterday” work too.</Txt>}
     </Page>
   );
 }

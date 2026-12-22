@@ -3,9 +3,13 @@ import type { Cents } from '@/lib/money';
 
 export type VoiceLanguage = 'en-IN' | 'si-LK';
 
-export type Settings = { budget: Cents | null; voiceLanguage: VoiceLanguage };
+export type Settings = {
+  /** What to call the user. Empty until they tell us. */
+  name: string;
+  budget: Cents | null; voiceLanguage: VoiceLanguage;
+};
 
-export const DEFAULT_SETTINGS: Settings = { budget: null, voiceLanguage: 'en-IN' };
+export const DEFAULT_SETTINGS: Settings = { name: '', budget: null, voiceLanguage: 'en-IN' };
 
 /** The phone app uses SQLite and the web app uses IndexedDB. Both follow this shape. */
 export type Storage = {

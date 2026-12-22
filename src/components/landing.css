@@ -10,65 +10,67 @@
 .landing *, .landing *::before { box-sizing: border-box; }
 .landing p, .landing h1, .landing h2, .landing h3, .landing dl, .landing dd, .landing figure { margin: 0; }
 .landing .wrap { max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
-.landing h1, .landing h2 { font-family: StickNoBills_700Bold, Impact, sans-serif; font-weight: 400; }
+.landing h1, .landing h2 { font-family: Yaldevi_700Bold, sans-serif; font-weight: 400; }
 .landing h2 { text-wrap: balance; }
-.landing h1 { font-size: clamp(58px, 8.4vw, 106px); line-height: 0.92; }
-.landing h2 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1; margin-bottom: 18px; }
+.landing h1 { font-size: clamp(46px, 6.6vw, 84px); line-height: 1; letter-spacing: -0.02em; }
+.landing h2 { font-size: clamp(30px, 3.8vw, 44px); line-height: 1.1; margin-bottom: 18px; }
 .landing h3 { font-family: Yaldevi_700Bold, sans-serif; font-weight: 400; font-size: 20px; margin: 22px 0 4px; }
 .landing p, .landing dd, .landing li { max-width: 56ch; }
 .landing a { color: var(--link); }
 .landing li a { font: inherit; }
 .landing :is(a, button, input):focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 
-.landing .book { background: var(--book); color: #fff; }
+.landing .book { background: var(--book); color: #fff; border-radius: 0 0 36px 36px; }
 .landing .book a:focus-visible { outline-color: var(--yellow); }
 .landing header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 14px; }
 .landing .brand { font: 30px/1 StickNoBills_700Bold, sans-serif; white-space: nowrap; }
 .landing .brand [lang='si'] { color: #cdd4ff; margin-left: 6px; }
 .landing a.plain { font: 18px/1 Yaldevi_700Bold, sans-serif; color: #fff; display: inline-flex; align-items: center; min-height: 44px; }
 .landing .hero { display: grid; gap: 48px; padding-block: 28px 72px; }
-.landing .sinhala { font: clamp(26px, 3.4vw, 38px)/1.2 StickNoBills_500Medium, sans-serif; color: #cdd4ff; margin-top: 14px; }
+.landing .sinhala { font: clamp(22px, 2.6vw, 30px)/1.3 Yaldevi_500Medium, sans-serif; color: #cdd4ff; margin-top: 14px; }
 .landing .lead { font-size: 20px; margin-top: 22px; max-width: 36ch; }
 .landing .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 14px; }
 .landing a.button {
   font: 19px/1 Yaldevi_700Bold, sans-serif; display: inline-flex; align-items: center; min-height: 58px; padding-inline: 26px;
-  border-radius: 4px; border: 1.5px solid var(--yellow); background: var(--yellow); color: var(--on-yellow); text-decoration: none;
+  border-radius: 14px; border: 1.5px solid var(--yellow); background: var(--yellow); color: var(--on-yellow); text-decoration: none;
 }
 .landing a.button.outline { background: transparent; border-color: #cdd4ff; color: #fff; }
 .landing a.button:active { transform: scale(0.97); }
 .landing .small { color: #cdd4ff; font-size: 17px; }
 
 /* The bill book: a white copy on top of a pink one. */
-.landing .demo { position: relative; min-width: 0; }
-.landing .demo::before { content: ''; position: absolute; inset: 14px -8px -14px 8px; background: #f9cbd8; transform: rotate(1.6deg); }
-.landing .sheet { position: relative; background: var(--paper); color: var(--ink); padding: 22px 22px 26px; }
+.landing .demo { position: relative; min-width: 0; margin-top: 60px; }
+.landing .demo::before { content: ''; position: absolute; inset: 14px -8px -14px 8px; background: #f9cbd8; border-radius: 24px; transform: rotate(1.6deg); }
+.landing .buddy { position: absolute; right: 18px; top: -84px; }
+.landing .sheet { position: relative; border-radius: 24px; background: var(--paper); color: var(--ink); padding: 22px 22px 26px; }
 .landing .sheet label { font-family: Yaldevi_700Bold, sans-serif; display: block; margin-bottom: 8px; }
 .landing .sheet input {
   width: 100%; min-height: 58px; padding-inline: 14px; font: 20px Yaldevi_500Medium, sans-serif; color: var(--ink);
-  background: var(--table); border: 1.5px solid var(--line); border-radius: 4px;
+  background: var(--table); border: 1.5px solid var(--line); border-radius: 14px;
 }
 .landing .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
 .landing .examples button {
-  font: 16px Yaldevi_500Medium, sans-serif; min-height: 44px; padding-inline: 12px; border-radius: 4px; cursor: pointer;
+  font: 16px Yaldevi_500Medium, sans-serif; min-height: 44px; padding-inline: 12px; border-radius: 14px; cursor: pointer;
   color: var(--link); background: transparent; border: 1.5px solid var(--line);
 }
 .landing .lines { min-height: 238px; }
-.landing .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; border-top: 1.5px dashed var(--line); }
-.landing .row span { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.landing .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; border-top: 1.5px dashed var(--line); }
+.landing .row .badge { flex: none; }
+.landing .row span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
 .landing .row small { display: block; color: var(--soft); font-size: 16px; }
 .landing .row b { font: 20px Yaldevi_700Bold, sans-serif; white-space: nowrap; }
 .landing .total span { font-family: Yaldevi_700Bold, sans-serif; }
-.landing .total b { font: 38px StickNoBills_700Bold, sans-serif; }
+.landing .total b { font: 32px Yaldevi_700Bold, sans-serif; }
 
 .landing main > section { padding-block: 72px; }
 .landing .ways dl { border-top: 1.5px dashed var(--line); }
 .landing .ways dl > div { display: grid; gap: 4px 32px; padding-block: 20px; border-bottom: 1.5px dashed var(--line); }
-.landing dt { font: 34px/1.1 StickNoBills_700Bold, sans-serif; color: var(--link); }
+.landing dt { font: 26px/1.2 Yaldevi_700Bold, sans-serif; color: var(--link); }
 .landing .pink { background: var(--pink); color: var(--on-pink); }
 .landing .split { display: grid; gap: 40px; }
 .landing .split p + p { margin-top: 12px; }
 .landing .strip { display: flex; align-items: flex-end; gap: 3px; height: 200px; }
-.landing .strip i { flex: 1; background: var(--link); }
+.landing .strip i { flex: 1; background: var(--link); border-radius: 4px 4px 0 0; }
 .landing .strip i.guess { background: transparent; border: 1.5px solid var(--on-pink); }
 .landing figcaption { margin-top: 12px; font-size: 16px; }
 .landing ol { margin: 0; padding-left: 22px; }
