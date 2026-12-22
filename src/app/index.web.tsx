@@ -6,7 +6,7 @@ import { useState } from 'react';
 import '@/components/landing.css';
 import { category } from '@/lib/categories';
 import { dayKey } from '@/lib/dates';
-import { APK_URL, REPO_URL } from '@/lib/links';
+import { APK_READY, APK_URL, REPO_URL } from '@/lib/links';
 import { formatAmount } from '@/lib/money';
 import { trainCategoryModel } from '@/ml/categoryModel';
 import { textToDrafts } from '@/ml/toDrafts';
@@ -40,10 +40,10 @@ export default function Landing() {
             <h1>See where your month goes.</h1>
             <p className="lead">{DESCRIPTION}</p>
             <div className="actions">
-              <a className="button" href={APK_URL}>Download Android APK</a>
-              <Link href="/month" className="button quiet">Open web app</Link>
+              {APK_READY && <a className="button" href={APK_URL}>Download Android APK</a>}
+              <Link href="/month" className={APK_READY ? 'button quiet' : 'button'}>Open web app</Link>
             </div>
-            <p className="small">Free. No account. No bank login.</p>
+            <p className="small">Free. No account. No bank login.{!APK_READY && ' Android APK coming soon.'}</p>
           </div>
           <Demo />
         </section>
@@ -81,12 +81,16 @@ export default function Landing() {
           <h2>Put it on your phone</h2>
           <div className="split">
             <div>
-              <h3>Android</h3>
-              <ol>
-                <li><a href={APK_URL}>Download the APK</a> on your phone and open it.</li>
-                <li>If Android asks, allow your browser to install apps.</li>
-                <li>Tap Install.</li>
-              </ol>
+              <h3>{APK_READY ? 'Android' : 'Android APK'}</h3>
+              {APK_READY ? (
+                <ol>
+                  <li><a href={APK_URL}>Download the APK</a> on your phone and open it.</li>
+                  <li>If Android asks, allow your browser to install apps.</li>
+                  <li>Tap Install.</li>
+                </ol>
+              ) : (
+                <p>Coming soon. Until then, the web app works on Android too, including bills, voice and offline.</p>
+              )}
             </div>
             <div>
               <h3>iPhone or any browser</h3>
