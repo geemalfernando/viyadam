@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+    ignore:
+      # These move together with the Expo SDK. Update them with `npx expo install --fix`.
+      - dependency-name: expo*
+      - dependency-name: react*
+      - dependency-name: '@expo/*'
+      - dependency-name: '@react-native/*'
+      - dependency-name: jest-expo
+      - dependency-name: typescript
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
