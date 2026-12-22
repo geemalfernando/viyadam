@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
 
 /** Colours come from the bill books used in shops here: white top copy, blue carbon ink. */
@@ -12,8 +13,20 @@ const dark: typeof light = {
 
 export type Theme = typeof light;
 
+const never = () => () => {};
+
+/**
+ * Web pages are built ahead of time, with light colours and the build day's date.
+ * This is false for that first copy and true right after, so the real theme and date take over.
+ */
+export function useOnDevice(): boolean {
+  return useSyncExternalStore(never, () => true, () => false);
+}
+
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? dark : light;
+  const onDevice = useOnDevice();
+  const scheme = useColorScheme();
+  return onDevice && scheme === 'dark' ? dark : light;
 }
 
 /** Numbers use a mono font so prices line up like on a printed bill. */
