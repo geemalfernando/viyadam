@@ -27,3 +27,24 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --ci --passWithNoTests
+
+  web:
+    name: Web build and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+      # Uses the Chrome that is already on the runner.
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-report
+          path: playwright-report
+          retention-days: 7
