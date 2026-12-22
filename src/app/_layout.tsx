@@ -26,11 +26,10 @@ export default function Layout() {
 
   return (
     <>
-      {/* The top of every screen is blue. */}
-      <StatusBar style="light" />
+      <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.table } }}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="month" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="add" options={{ presentation: 'modal' }} />
         <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="speak" options={{ presentation: 'fullScreenModal' }} />

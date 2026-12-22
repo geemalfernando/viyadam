@@ -13,10 +13,10 @@ export function Page({ title, onClose, children, footer }: { title: string; onCl
   const column = { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center' } as const;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.table }}>
-      <View style={{ backgroundColor: t.book, paddingTop: insets.top, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
+      <View style={{ paddingTop: insets.top }}>
         <View style={[column, { flexDirection: 'row', alignItems: 'center', padding: 4 }]}>
-          <IconButton icon="close" label="Close" color={t.onBook} onPress={onClose} />
-          <Title size={26} color={t.onBook} aria-level={1} style={{ flex: 1 }}>{title}</Title>
+          <IconButton icon="close" label="Close" onPress={onClose} />
+          <Title size={21} aria-level={1} style={{ flex: 1 }}>{title}</Title>
         </View>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 16, gap: 16, paddingBottom: 32 }]}>

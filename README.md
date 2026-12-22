@@ -9,7 +9,9 @@ Android app, and a web app you can install on any phone. Free, no account, no ba
 - **Photo:** finds the shop, date, items and total on a printed bill
 - **Voice and typing:** "lunch 450, bus 120 and 3 buns 80 each" becomes three expenses, Rs 810. English and Sinhala
 - **Month evaluation:** total, categories, budget, spend per day, and a comparison with last month up to the same day
-- **Charts:** each day, where every Rs 100 went, the running total against your budget, month by month, and your most costly weekday
+- **Expenses:** a list by day or a calendar, with search
+- **Budgets:** for the whole month and for each category
+- **Charts:** each day, where the money went, the running total against your budget, month by month, and your most costly weekday
 - **Prediction:** how the month will likely end, with a range, including bills like rent that are still to come
 - **Your data:** stays on the device, works offline, exports to CSV
 
@@ -55,7 +57,7 @@ npm run build:web && npm run test:e2e
 Expo SDK 58, React Native 0.88, TypeScript, Expo Router. SQLite on phones, IndexedDB on the web.
 
 ```
-src/app         screens (index.web.tsx is the landing page)
+src/app         screens ((tabs) has Home, Expenses, Stats and Budget; index.web.tsx is the landing page)
 src/lib         reading text and bills, dates, money, month evaluation
 src/ml          the models
 src/data        saving and app state

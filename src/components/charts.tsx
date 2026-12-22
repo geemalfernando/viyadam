@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { category, type CategoryId } from '@/lib/categories';
-import { niceTop, type RunningPoint } from '@/lib/chartData';
+import { category } from '@/lib/categories';
+import { niceTop, shareOf100, type RunningPoint } from '@/lib/chartData';
 import { dayKey, dayTitle, type DayKey } from '@/lib/dates';
+import type { CategoryShare } from '@/lib/evaluateMonth';
 import { formatRs, type Cents } from '@/lib/money';
 import { useDark, useTheme } from './theme';
 import { Icon, Txt } from './ui';
@@ -90,22 +91,42 @@ export function DayBars({ days, spent, coming, chosen, onChoose }: {
   );
 }
 
-/* ---------- Out of every Rs 100 ---------- */
+/* ---------- Where the money went ---------- */
 
-export function Coins({ parts }: { parts: { id: CategoryId; coins: number }[] }) {
+const RING = 208;
+const THICK = 30;
+
+/** A ring with one piece for each category. The list under it has the names and numbers. */
+export function Donut({ shares, total }: { shares: CategoryShare[]; total: Cents }) {
+  const t = useTheme();
   const color = useCategoryColor();
-  const coins = parts.flatMap((p) => Array.from({ length: p.coins }, () => p.id));
-  const label = parts.filter((p) => p.coins > 0).map((p) => `${category(p.id).label} ${p.coins}`).join(', ');
+  const radius = (RING - THICK) / 2;
+  const around = 2 * Math.PI * radius;
+  const gap = shares.length > 1 ? 3 : 0;
+  // Always the same order, so colours that sit next to each other are easy to tell apart.
+  const parts = shareOf100(shares).map((p) => shares.find((s) => s.id === p.id)!);
+  const starts = parts.map((_, i) => parts.slice(0, i).reduce((s, p) => s + p.share, 0));
+  const label = [...shares].map((s) => `${category(s.id).label} ${Math.round(s.share * 100)}%`).join(', ');
   return (
-    <View accessible role="img" accessibilityLabel={`Out of every 100 rupees: ${label}`} style={{ gap: 4 }}>
-      {Array.from({ length: 5 }, (_, row) => (
-        <View key={row} style={{ flexDirection: 'row', gap: 4 }}>
-          {/* Filled column by column, so each category stays together in one block. */}
-          {Array.from({ length: 20 }, (_, col) => (
-            <View key={col} style={{ flex: 1, aspectRatio: 1, maxHeight: 22, borderRadius: 99, backgroundColor: color(coins[col * 5 + row]) }} />
-          ))}
-        </View>
-      ))}
+    <View accessible role="img" accessibilityLabel={`Your spending by category: ${label}`} style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={RING} height={RING} style={StyleSheet.absoluteFill}>
+        {parts.map((p, i) => (
+          <Circle
+            key={p.id}
+            cx={RING / 2}
+            cy={RING / 2}
+            r={radius}
+            fill="none"
+            stroke={color(p.id)}
+            strokeWidth={THICK}
+            strokeDasharray={[Math.max(1.5, p.share * around - gap), around]}
+            strokeDashoffset={-starts[i] * around}
+            transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+          />
+        ))}
+      </Svg>
+      <Txt soft size={14}>Total</Txt>
+      <Txt bold size={22} color={t.ink}>{formatRs(total, whole)}</Txt>
     </View>
   );
 }

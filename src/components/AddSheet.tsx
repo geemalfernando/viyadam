@@ -2,22 +2,23 @@ import { router, type Href } from 'expo-router';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PAGE_WIDTH, useTheme, YELLOW } from './theme';
+import { PAGE_WIDTH, useTheme } from './theme';
 import { Icon, IconButton, Title, Txt, type IconName } from './ui';
 
 /** The round + button. Everything you can add starts here. */
-export function AddButton({ onPress }: { onPress: () => void }) {
+export function AddButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
       role="button"
       accessibilityLabel="Add an expense"
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: t.book, borderWidth: 5, borderColor: t.table, transform: [{ scale: pressed ? 0.93 : 1 }],
+        width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: t.book, borderWidth: 4, borderColor: t.paper, transform: [{ scale: pressed ? 0.93 : 1 }],
       })}>
-      <Icon name="plus" size={38} color={YELLOW} />
+      <Icon name="plus" size={34} color={t.onBook} />
     </Pressable>
   );
 }
@@ -39,7 +40,7 @@ export function AddSheet({ open, onClose }: { open: boolean; onClose: () => void
             padding: 20, paddingBottom: 24 + insets.bottom, gap: 14,
           }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Title size={25} style={{ flex: 1 }}>What did you buy?</Title>
+            <Title size={21} style={{ flex: 1 }}>What did you buy?</Title>
             <View style={{ marginRight: -10 }}><IconButton icon="close" label="Close" onPress={onClose} /></View>
           </View>
           <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -70,12 +71,12 @@ function Way({ icon, name, note, onPress }: { icon: IconName; name: string; note
       role="button"
       accessibilityLabel={`${name}. ${note}`}
       onPress={onPress}
-      style={({ pressed }) => ({ flex: 1, alignItems: 'center', paddingVertical: 22, borderRadius: 24, backgroundColor: t.book, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-        <Icon name={icon} size={36} color="#141B4D" />
+      style={({ pressed }) => ({ flex: 1, alignItems: 'center', paddingVertical: 22, borderRadius: 18, backgroundColor: t.paper, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+      <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: t.wash, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+        <Icon name={icon} size={34} color={t.link} />
       </View>
-      <Txt bold size={20} color={t.onBook}>{name}</Txt>
-      <Txt size={16} color={t.onBookSoft}>{note}</Txt>
+      <Txt bold size={18}>{name}</Txt>
+      <Txt soft size={15}>{note}</Txt>
     </Pressable>
   );
 }
