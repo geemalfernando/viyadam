@@ -1,0 +1,75 @@
+{
+  "name": "viyadam",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "dependencies": {
+    "@expo-google-fonts/familjen-grotesk": "^0.4.2",
+    "@expo-google-fonts/sometype-mono": "^0.4.2",
+    "@expo/log-box": "^58.0.16",
+    "@expo/metro-runtime": "~58.0.19",
+    "@expo/ui": "~58.2.0",
+    "@expo/vector-icons": "^15.1.1",
+    "expo": "~58.1.4",
+    "expo-constants": "~58.0.16",
+    "expo-file-system": "~58.0.18",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-image-picker": "~58.0.10",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.1.1",
+    "expo-sharing": "~58.0.24",
+    "expo-speech-recognition": "^58.2.0",
+    "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.19",
+    "expo-status-bar": "~58.0.6",
+    "expo-symbols": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-dom": "^19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "^4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-web": "^0.21.4",
+    "react-native-worklets": "^0.13.3",
+    "rn-mlkit-ocr": "^0.4.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63",
+    "@react-native/jest-preset": "^0.88.2",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "^58.0.31",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.17",
+    "prettier": "^3.10.3",
+    "serve": "^14.2.8",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "node scripts/copy-ocr.mjs && expo start --web",
+    "lint": "expo lint --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "build:web": "node scripts/copy-ocr.mjs && expo export -p web && node scripts/build-sw.mjs",
+    "test:e2e": "playwright test"
+  },
+  "private": true,
+  "jest": {
+    "preset": "jest-expo/node",
+    "testMatch": [
+      "**/__tests__/**/*.test.ts"
+    ]
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
