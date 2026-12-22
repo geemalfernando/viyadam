@@ -16,6 +16,6 @@
   ],
   "shortcuts": [
     { "name": "Read a bill", "url": "/scan" },
-    { "name": "Speak", "url": "/add?voice=1" }
+    { "name": "Speak", "url": "/speak" }
   ]
 }

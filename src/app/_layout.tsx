@@ -32,7 +32,8 @@ export default function Layout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="month" />
         <Stack.Screen name="add" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="speak" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="review" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit" options={{ presentation: 'modal' }} />
         <Stack.Screen name="settings" options={{ presentation: 'modal' }} />

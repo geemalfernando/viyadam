@@ -42,16 +42,67 @@ test('type, save, reload, edit, delete', async ({ page }) => {
   await expect(page.getByText('Rs 860', { exact: true }).first()).toBeVisible();
 });
 
-test('reads the total, shop and date from a photo of a bill', async ({ page }) => {
-  await page.goto('/scan');
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose a saved photo' }).click();
-  await (await chooser).setFiles('e2e/bill.jpg');
+async function openAddSheet(page: Page) {
+  await page.goto('/month');
+  await page.getByRole('button', { name: 'Add an expense' }).click();
+}
+
+async function expectTheTestBill(page: Page) {
   await expect(page).toHaveURL(/\/review$/, { timeout: 60_000 });
   await expect(page.getByLabel('What was it for')).toHaveValue('Keells Super');
   // The bill also shows a sub total (3,155), cash (5,000) and balance (1,915).
   await expect(page.getByLabel('Amount in rupees')).toHaveValue('3,085');
   await expect(page.getByRole('radio', { name: 'Groceries' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Make the bill photo big' })).toBeVisible();
+}
+
+test('reads a bill from the camera', async ({ page }) => {
+  await openAddSheet(page);
+  await page.getByRole('button', { name: /^Photo/ }).click();
+  await page.getByRole('button', { name: 'Take the photo' }).click(); // the test camera sees e2e/bill.mjpeg
+  await expectTheTestBill(page);
+});
+
+test('reads a bill from a saved photo', async ({ page }) => {
+  await page.goto('/scan');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'My photos' }).click();
+  await (await chooser).setFiles('e2e/bill.jpg');
+  await expectTheTestBill(page);
+});
+
+test('still helps when the camera is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+  });
+  await page.goto('/scan');
+  await expect(page.getByText('I can’t see yet')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Choose a photo' })).toBeVisible();
+});
+
+test('adds expenses by voice', async ({ page }) => {
+  // Chrome cannot hear anything in a test, so this stands in for its speech service.
+  await page.addInitScript(() => {
+    class FakeSpeech extends EventTarget {
+      start() {
+        this.dispatchEvent(new Event('start'));
+        const alternative = { transcript: 'lunch 450 and bus 120', confidence: 0.9 };
+        const result = Object.assign([alternative], { isFinal: true });
+        setTimeout(() => this.dispatchEvent(Object.assign(new Event('result'), { results: [result], resultIndex: 0 })), 300);
+        setTimeout(() => this.dispatchEvent(new Event('end')), 600);
+      }
+      stop() {}
+      abort() {}
+    }
+    Object.assign(window, { webkitSpeechRecognition: FakeSpeech, SpeechRecognition: FakeSpeech });
+  });
+  await openAddSheet(page);
+  await page.getByRole('button', { name: /^Speak/ }).click();
+  await expect(page.getByText('“lunch 450 and bus 120”')).toBeVisible();
+  await expect(page.getByText('Got it!')).toBeVisible();
+  await page.getByRole('button', { name: 'Check and save Rs 570' }).click();
+  await page.getByRole('button', { name: 'Save Rs 570' }).click();
+  await expect(page.getByText('Rs 570', { exact: true }).first()).toBeVisible();
 });
 
 test('budget and export', async ({ page }) => {
@@ -83,7 +134,7 @@ test('nothing runs off the side on a small phone', async ({ page }) => {
   await page.getByRole('button', { name: /Edit Lunch/ }).click();
   const box = await page.getByLabel('Amount in rupees').boundingBox();
   expect(box!.x + box!.width).toBeLessThanOrEqual(320 - 16);
-  for (const path of ['/', '/month', '/add', '/scan', '/settings']) {
+  for (const path of ['/', '/month', '/add', '/scan', '/speak', '/settings']) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
@@ -141,7 +192,7 @@ test.describe('dark mode', () => {
   test('the background is dark too', async ({ page }) => {
     await page.goto('/month');
     // Soft text on the page background, where unreadable text showed up before.
-    const text = page.getByText('Show me a bill, or just tell me');
+    const text = page.getByText('then show me a bill');
     await expect(text).toHaveCSS('color', 'rgb(171, 178, 222)');
     const back = await text.evaluate((el) => {
       for (let e: Element | null = el; e; e = e.parentElement) {
