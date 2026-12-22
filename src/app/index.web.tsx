@@ -3,6 +3,8 @@ import { Link } from 'expo-router';
 import Head from 'expo-router/head';
 import { useState } from 'react';
 
+import { Buddy } from '@/components/Buddy';
+import { CategoryBadge } from '@/components/charts';
 import { FONTS } from '@/components/fonts';
 import '@/components/landing.css';
 import { category } from '@/lib/categories';
@@ -12,7 +14,7 @@ import { formatAmount } from '@/lib/money';
 import { trainCategoryModel } from '@/ml/categoryModel';
 import { textToDrafts } from '@/ml/toDrafts';
 
-const DESCRIPTION = 'Take a photo of a bill, say what you spent, or type it. Viyadam adds it up and shows how your month is going.';
+const DESCRIPTION = 'Take a photo of a bill, say what you spent, or type it. Your bill buddy adds it up and shows you how the month is going.';
 const EXAMPLES = ['lunch 450, bus 120 and tea 80', '3 buns 80 each', 'තේ 80 සහ පොත් 1200'];
 const model = trainCategoryModel([]);
 
@@ -70,8 +72,9 @@ export default function Landing() {
         <section className="pink">
           <div className="wrap split">
             <div>
-              <h2>Know how the month will end, before it does</h2>
-              <p>A small model on your phone learns how you spend on weekdays and weekends, and remembers bills like rent that are still to come. You get a likely total, and what you can spend per day to stay inside your budget.</p>
+              <h2>See it, not just add it up</h2>
+              <p>Simple charts show what you spent each day, where every Rs 100 went, and which weekday costs you the most.</p>
+              <p>A small model on your phone also learns your habits and remembers rent that is still to come. So you know how the month will likely end while you can still change it.</p>
             </div>
             <ExampleMonth />
           </div>
@@ -119,6 +122,7 @@ function Demo() {
   const total = drafts.reduce((s, d) => s + d.amount, 0);
   return (
     <div className="demo">
+      <div className="buddy"><Buddy mood={drafts.length ? 'happy' : 'hello'} size={116} hop={total} /></div>
       <div className="sheet">
         <label htmlFor="demo">Try it: what did you spend today?</label>
         <input id="demo" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} autoComplete="off" />
@@ -129,6 +133,7 @@ function Demo() {
           {drafts.length === 0 && <p>Add a price too, like “tea 80”.</p>}
           {drafts.map((d, i) => (
             <div className="row" key={i}>
+              <div className="badge"><CategoryBadge id={d.category} size={38} /></div>
               <span>{d.note || 'No name yet'}<small>{category(d.category).label}</small></span>
               <b>{formatAmount(d.amount)}</b>
             </div>

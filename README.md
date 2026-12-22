@@ -9,6 +9,7 @@ A web app you can install on any phone, and an Android app (APK coming, see #7).
 - **Photo:** finds the shop, date, items and total on a printed bill
 - **Voice and typing:** "lunch 450, bus 120 and 3 buns 80 each" becomes three expenses, Rs 810. English and Sinhala
 - **Month evaluation:** total, categories, budget, spend per day, and a comparison with last month up to the same day
+- **Charts:** each day, where every Rs 100 went, the running total against your budget, month by month, and your most costly weekday
 - **Prediction:** how the month will likely end, with a range, including bills like rent that are still to come
 - **Your data:** stays on the device, works offline, exports to CSV
 

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 
 import { formatAmount } from '@/lib/money';
-import { FONT, FONT_BOLD, ON_YELLOW, SIGN, SIGN_BOLD, useTheme, YELLOW } from './theme';
+import { FONT, FONT_BOLD, ON_YELLOW, ROUND, ROUND_SMALL, useTheme, YELLOW } from './theme';
 
 export type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
@@ -29,12 +29,9 @@ export function Amount({ cents, ...rest }: TxtProps & { cents: number }) {
   return <Txt bold {...rest}>{formatAmount(cents)}</Txt>;
 }
 
-/** Stencil text for titles and big totals. */
-export function Sign({ size = 20, bold, color, style, ...rest }: TxtProps) {
-  const t = useTheme();
-  return (
-    <Text {...rest} style={[{ fontFamily: bold ? SIGN_BOLD : SIGN, fontSize: size, lineHeight: Math.round(size * 1.2), color: color ?? t.ink }, style]} />
-  );
+/** Titles and big totals. */
+export function Title({ size = 23, ...rest }: TxtProps) {
+  return <Txt bold role="heading" aria-level={2} size={size} {...rest} style={[{ lineHeight: Math.round(size * 1.22) }, rest.style]} />;
 }
 
 type Kind = 'main' | 'quiet' | 'danger' | 'yellow' | 'outline';
@@ -82,18 +79,18 @@ export function IconButton({ icon, label, onPress, disabled, color }: { icon: Ic
   );
 }
 
-/** One sheet of the bill book. `torn` gives it a ripped bottom edge. */
-export function Sheet({ children, torn, color, style }: { children: ReactNode; torn?: boolean; color?: string; style?: StyleProp<ViewStyle> }) {
+/** A card. `torn` makes it a bill, with a soft wavy bottom edge. */
+export function Sheet({ children, torn, style }: { children: ReactNode; torn?: boolean; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
-  const back = color ?? t.paper;
   const [width, setWidth] = useState(0);
+  const count = Math.max(1, Math.round(width / 18));
   return (
     <View onLayout={torn ? (e) => setWidth(e.nativeEvent.layout.width) : undefined}>
-      <View style={[styles.sheet, { backgroundColor: back }, style]}>{children}</View>
+      <View style={[styles.sheet, { backgroundColor: t.paper }, torn && { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }, style]}>{children}</View>
       {torn && width > 0 && (
-        <View style={styles.teeth} aria-hidden importantForAccessibility="no-hide-descendants">
-          {Array.from({ length: Math.ceil(width / 16) }, (_, i) => (
-            <View key={i} style={{ width: 0, height: 0, borderLeftWidth: 8, borderRightWidth: 8, borderTopWidth: 8, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: back }} />
+        <View style={{ flexDirection: 'row' }} aria-hidden importantForAccessibility="no-hide-descendants">
+          {Array.from({ length: count }, (_, i) => (
+            <View key={i} style={{ flex: 1, height: 9, borderBottomLeftRadius: 9, borderBottomRightRadius: 9, backgroundColor: t.paper }} />
           ))}
         </View>
       )}
@@ -117,9 +114,8 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 54, borderRadius: 4, borderWidth: 1.5, paddingHorizontal: 18, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' },
+  button: { minHeight: 54, borderRadius: ROUND_SMALL, borderWidth: 1.5, paddingHorizontal: 18, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' },
   iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  sheet: { padding: 20 },
-  teeth: { flexDirection: 'row', height: 8, overflow: 'hidden' },
-  notice: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 4, alignItems: 'flex-start' },
+  sheet: { padding: 20, borderRadius: ROUND },
+  notice: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: ROUND_SMALL, alignItems: 'flex-start' },
 });
