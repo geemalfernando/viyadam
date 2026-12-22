@@ -80,6 +80,15 @@ describe('spending model', () => {
     expect(forecastMonth(list, '2026-12-31')).toMatchObject({ expected: 120000, low: 120000, high: 120000 });
   });
 
+  it('gives one number for each day to come, and they add up to the forecast', () => {
+    const f = forecastMonth(person(7).filter((e) => e.day <= '2026-12-20'), '2026-12-20')!;
+    const spent = total(person(7).filter((e) => e.day <= '2026-12-20'), '2026-12');
+    expect(f.daily).toHaveLength(11);
+    expect(f.daily[0].day).toBe('2026-12-21');
+    const sum = f.daily.reduce((s, d) => s + d.amount, 0) + f.upcoming.reduce((s, b) => s + b.amount, 0);
+    expect(spent + sum).toBe(f.expected);
+  });
+
   it('ignores days in the future', () => {
     const list = [spend('2026-12-01', 500), spend('2026-12-30', 90000)];
     expect(forecastMonth(list, '2026-12-10')!.expected).toBeLessThan(2_000_000);

@@ -31,7 +31,7 @@ describe('evaluateMonth', () => {
   it('compares with last month only up to the same day', () => {
     const r = evaluateMonth([spend('2026-11-05', 1000), spend('2026-11-25', 5000), spend('2026-12-05', 1500)], '2026-12', TODAY, null);
     expect(r.previousSoFar).toBe(100000);
-    expect(r.tips[0]).toBe('Rs 500 more than November by this day.');
+    expect(r.tips[0]).toBe('Rs\u00A0500 more than November by this day.');
   });
 
   it('works out what can be spent per day, today included', () => {
@@ -61,9 +61,9 @@ describe('evaluateMonth', () => {
 
 describe('money', () => {
   it('formats', () => {
-    expect(formatRs(125050)).toBe('Rs 1,250.50');
-    expect(formatRs(100000000)).toBe('Rs 1,000,000');
-    expect(formatRs(-45000)).toBe('-Rs 450');
+    expect(formatRs(125050)).toBe('Rs\u00A01,250.50');
+    expect(formatRs(100000000)).toBe('Rs\u00A01,000,000');
+    expect(formatRs(-45000)).toBe('-Rs\u00A0450');
   });
   it.each<[string, number | null]>([['1,250.50', 125050], ['Rs. 450', 45000], ['0', null], ['-5', null], ['1.234', null], ['abc', null], ['', null]])(
     'reads %s', (text, cents) => expect(parseAmountInput(text)).toBe(cents));

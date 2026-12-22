@@ -1,66 +1,82 @@
 .landing {
-  --desk: #dde5ee; --paper: #fff; --ink: #14213d; --soft: #56637d; --line: #b8c4d6; --carbon: #2742c8; --on: #fff;
-  min-height: 100vh; min-height: 100dvh; background: var(--desk); color: var(--ink);
-  font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Sinhala', sans-serif;
-  overflow-y: auto; height: 100%;
+  --table: #edf0f7; --paper: #fff; --ink: #141b4d; --soft: #545b86; --line: #c9cee3; --link: #2233a6;
+  --book: #2233a6; --pink: #f9cbd8; --on-pink: #4a1230; --yellow: #ffdf6b; --on-yellow: #141b4d;
+  height: 100%; overflow-y: auto; background: var(--table); color: var(--ink);
+  font: 18px/1.55 Yaldevi_500Medium, system-ui, 'Noto Sans Sinhala', sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  .landing { --desk: #0d1424; --paper: #18223a; --ink: #eaf0fc; --soft: #9fadc8; --line: #3a486a; --carbon: #8ea2ff; --on: #0d1424; }
+  .landing { --table: #0c1030; --paper: #171d4a; --ink: #eef0ff; --soft: #abb2de; --line: #3a4282; --link: #b3bfff; --pink: #5a2a48; --on-pink: #ffdce7; }
 }
-.landing * { box-sizing: border-box; }
-.landing header, .landing main, .landing footer { max-width: 1080px; margin: 0 auto; padding-inline: 20px; }
-.landing header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 16px; }
-.landing .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; white-space: nowrap; }
-.landing .brand img { border-radius: 8px; }
-.landing .brand [lang='si'] { font-weight: 400; color: var(--soft); }
-.landing h1, .landing h2 { font-family: FamiljenGrotesk_700Bold, system-ui, sans-serif; font-weight: 700; text-wrap: balance; margin: 0; }
-.landing h1 { font-size: clamp(42px, 7vw, 72px); line-height: 1.02; letter-spacing: -0.02em; }
-.landing h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; margin-bottom: 14px; }
-.landing h3 { font-size: 19px; margin: 0 0 6px; }
-.landing p { margin: 0; max-width: 58ch; }
-.landing a { color: var(--carbon); }
-.landing .lead { font-size: 20px; margin-top: 20px; max-width: 36ch; }
-.landing .small { color: var(--soft); font-size: 15px; }
+.landing *, .landing *::before { box-sizing: border-box; }
+.landing p, .landing h1, .landing h2, .landing h3, .landing dl, .landing dd, .landing figure { margin: 0; }
+.landing .wrap { max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
+.landing h1, .landing h2 { font-family: StickNoBills_700Bold, Impact, sans-serif; font-weight: 400; }
+.landing h2 { text-wrap: balance; }
+.landing h1 { font-size: clamp(58px, 8.4vw, 106px); line-height: 0.92; }
+.landing h2 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1; margin-bottom: 18px; }
+.landing h3 { font-family: Yaldevi_700Bold, sans-serif; font-weight: 400; font-size: 20px; margin: 22px 0 4px; }
+.landing p, .landing dd, .landing li { max-width: 56ch; }
+.landing a { color: var(--link); }
+.landing li a { font: inherit; }
+.landing :is(a, button, input):focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+
+.landing .book { background: var(--book); color: #fff; }
+.landing .book a:focus-visible { outline-color: var(--yellow); }
+.landing header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 14px; }
+.landing .brand { font: 30px/1 StickNoBills_700Bold, sans-serif; white-space: nowrap; }
+.landing .brand [lang='si'] { color: #cdd4ff; margin-left: 6px; }
+.landing a.plain { font: 18px/1 Yaldevi_700Bold, sans-serif; color: #fff; display: inline-flex; align-items: center; min-height: 44px; }
+.landing .hero { display: grid; gap: 48px; padding-block: 28px 72px; }
+.landing .sinhala { font: clamp(26px, 3.4vw, 38px)/1.2 StickNoBills_500Medium, sans-serif; color: #cdd4ff; margin-top: 14px; }
+.landing .lead { font-size: 20px; margin-top: 22px; max-width: 36ch; }
 .landing .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 14px; }
-.landing .button {
-  display: inline-flex; align-items: center; min-height: 54px; padding: 0 22px; border-radius: 10px;
-  background: var(--carbon); color: var(--on); border: 1.5px solid var(--carbon); font-weight: 700; text-decoration: none;
+.landing a.button {
+  font: 19px/1 Yaldevi_700Bold, sans-serif; display: inline-flex; align-items: center; min-height: 58px; padding-inline: 26px;
+  border-radius: 4px; border: 1.5px solid var(--yellow); background: var(--yellow); color: var(--on-yellow); text-decoration: none;
 }
-.landing a.button, .landing a.plain { font-size: 17px; }
-.landing .button.quiet { background: transparent; color: var(--carbon); }
-.landing .button:hover { filter: brightness(1.08); }
-.landing .plain { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-align: right; }
-.landing :is(a, button, input):focus-visible { outline: 3px solid var(--carbon); outline-offset: 3px; }
-.landing section { padding-block: 44px; }
-.landing .hero { display: grid; gap: 40px; padding-block: 32px 48px; }
-.landing .ways, .landing .split { display: grid; gap: 28px; }
-.landing .ways p, .landing .split p, .landing li { color: var(--soft); }
-.landing ol { margin: 0; padding-left: 22px; }
-.landing li { padding-block: 3px; }
-.landing footer { padding-block: 28px 40px; color: var(--soft); font-size: 15px; border-top: 1.5px dashed var(--line); }
-.landing .demo { min-width: 0; }
-.landing .demo label { font-weight: 700; display: block; margin-bottom: 8px; }
-.landing .demo input {
-  width: 100%; min-height: 56px; padding: 0 16px; font: inherit; font-size: 18px; color: var(--ink);
-  background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px;
+.landing a.button.outline { background: transparent; border-color: #cdd4ff; color: #fff; }
+.landing a.button:active { transform: scale(0.97); }
+.landing .small { color: #cdd4ff; font-size: 17px; }
+
+/* The bill book: a white copy on top of a pink one. */
+.landing .demo { position: relative; min-width: 0; }
+.landing .demo::before { content: ''; position: absolute; inset: 14px -8px -14px 8px; background: #f9cbd8; transform: rotate(1.6deg); }
+.landing .sheet { position: relative; background: var(--paper); color: var(--ink); padding: 22px 22px 26px; }
+.landing .sheet label { font-family: Yaldevi_700Bold, sans-serif; display: block; margin-bottom: 8px; }
+.landing .sheet input {
+  width: 100%; min-height: 58px; padding-inline: 14px; font: 20px Yaldevi_500Medium, sans-serif; color: var(--ink);
+  background: var(--table); border: 1.5px solid var(--line); border-radius: 4px;
 }
-.landing .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
+.landing .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
 .landing .examples button {
-  font: inherit; font-size: 14px; min-height: 40px; padding: 0 12px; border-radius: 20px; cursor: pointer;
-  color: var(--ink); background: transparent; border: 1.5px solid var(--line);
+  font: 16px Yaldevi_500Medium, sans-serif; min-height: 44px; padding-inline: 12px; border-radius: 4px; cursor: pointer;
+  color: var(--link); background: transparent; border: 1.5px solid var(--line);
 }
-.landing .bill {
-  background: var(--paper); padding: 22px 22px 34px; min-height: 236px;
-  --tooth: 9px;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
-}
-.landing .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 7px; }
-.landing .row span { min-width: 0; overflow-wrap: anywhere; }
-.landing .row small { display: block; color: var(--soft); }
-.landing .row b { font-family: SometypeMono_700Bold, ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.landing .total { border-top: 1.5px dashed var(--line); margin-top: 10px; padding-top: 14px; font-weight: 700; font-size: 21px; }
-@media (min-width: 760px) {
-  .landing .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 64px; padding-block: 56px 72px; }
-  .landing .ways { grid-template-columns: repeat(3, 1fr); }
-  .landing .split { grid-template-columns: 1fr 1fr; gap: 56px; }
+.landing .lines { min-height: 238px; }
+.landing .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; border-top: 1.5px dashed var(--line); }
+.landing .row span { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.landing .row small { display: block; color: var(--soft); font-size: 16px; }
+.landing .row b { font: 20px Yaldevi_700Bold, sans-serif; white-space: nowrap; }
+.landing .total span { font-family: Yaldevi_700Bold, sans-serif; }
+.landing .total b { font: 38px StickNoBills_700Bold, sans-serif; }
+
+.landing main > section { padding-block: 72px; }
+.landing .ways dl { border-top: 1.5px dashed var(--line); }
+.landing .ways dl > div { display: grid; gap: 4px 32px; padding-block: 20px; border-bottom: 1.5px dashed var(--line); }
+.landing dt { font: 34px/1.1 StickNoBills_700Bold, sans-serif; color: var(--link); }
+.landing .pink { background: var(--pink); color: var(--on-pink); }
+.landing .split { display: grid; gap: 40px; }
+.landing .split p + p { margin-top: 12px; }
+.landing .strip { display: flex; align-items: flex-end; gap: 3px; height: 200px; }
+.landing .strip i { flex: 1; background: var(--link); }
+.landing .strip i.guess { background: transparent; border: 1.5px solid var(--on-pink); }
+.landing figcaption { margin-top: 12px; font-size: 16px; }
+.landing ol { margin: 0; padding-left: 22px; }
+.landing li { padding-block: 2px; }
+.landing footer { padding-block: 24px 40px; color: var(--soft); }
+@media (min-width: 860px) {
+  .landing .hero { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 72px; padding-block: 40px 96px; }
+  .landing .ways dl > div { grid-template-columns: 240px 1fr; align-items: baseline; }
+  .landing .split { grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  .landing section.wrap.split { align-items: start; }
 }

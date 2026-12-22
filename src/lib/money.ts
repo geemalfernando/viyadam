@@ -20,7 +20,8 @@ export function formatAmount(cents: Cents, opts: { decimals?: 'auto' | 'always' 
 
 export function formatRs(cents: Cents, opts?: Parameters<typeof formatAmount>[1]): string {
   const text = formatAmount(cents, opts);
-  return text.startsWith('-') ? `-Rs ${text.slice(1)}` : `Rs ${text}`;
+  // \u00A0 keeps "Rs" and the number on the same line.
+  return text.startsWith('-') ? `-Rs\u00A0${text.slice(1)}` : `Rs\u00A0${text}`;
 }
 
 /** Reads what a person types in an amount box. Returns null when it is not a usable amount. */

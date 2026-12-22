@@ -80,7 +80,7 @@ function headlineFor(
     case 'watch':
       return `You will likely pass your budget by ${rs(x.forecast! - x.budget!)}.`;
     case 'on-track':
-      return x.isCurrent ? `You are inside your budget, with ${rs(x.left!)} left.` : `You finished with ${rs(x.left!)} left.`;
+      return x.isCurrent ? `${rs(x.left!)} left in your budget.` : `You finished with ${rs(x.left!)} left.`;
     case 'no-budget':
       return x.isCurrent && x.forecast !== null
         ? `This month will likely end near ${rs(x.forecast)}.`

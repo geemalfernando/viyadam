@@ -17,6 +17,8 @@ export type SpendingForecast = {
   high: Cents;
   /** Bills we still expect this month, e.g. rent. */
   upcoming: { note: string; amount: Cents }[];
+  /** Everyday spending we expect on each day that is still to come. Bills are not in here. */
+  daily: { day: DayKey; amount: Cents }[];
   /** Days of history behind this forecast. */
   daysUsed: number;
 };
@@ -37,12 +39,12 @@ export function forecastMonth(expenses: Expense[], today: DayKey): SpendingForec
   const oldest = shiftDay(today, -(WINDOW_DAYS - 1));
   const start = firstDay > oldest ? firstDay : oldest;
 
-  const daily = new Map<DayKey, number>();
-  for (const e of past) if (!category(e.category).fixed) daily.set(e.day, (daily.get(e.day) ?? 0) + e.amount);
+  const spentOn = new Map<DayKey, number>();
+  for (const e of past) if (!category(e.category).fixed) spentOn.set(e.day, (spentOn.get(e.day) ?? 0) + e.amount);
 
   const days: { weekday: number; amount: number; weight: number }[] = [];
   for (let day = today, age = 0; day >= start; day = shiftDay(day, -1), age++) {
-    days.push({ weekday: weekdayOf(day), amount: daily.get(day) ?? 0, weight: 0.5 ** (age / HALF_LIFE_DAYS) });
+    days.push({ weekday: weekdayOf(day), amount: spentOn.get(day) ?? 0, weight: 0.5 ** (age / HALF_LIFE_DAYS) });
   }
   if (days.length < MIN_DAYS) return null;
 
@@ -64,8 +66,11 @@ export function forecastMonth(expenses: Expense[], today: DayKey): SpendingForec
 
   const spent = past.filter((e) => monthOf(e.day) === month).reduce((s, e) => s + e.amount, 0);
   const remaining = daysInMonth(month) - Number(today.slice(8));
-  let everyday = 0;
-  for (let i = 1; i <= remaining; i++) everyday += byWeekday[weekdayOf(shiftDay(today, i))] + surprise;
+  const daily = Array.from({ length: remaining }, (_, i) => {
+    const day = shiftDay(today, i + 1);
+    return { day, amount: Math.round(byWeekday[weekdayOf(day)] + surprise) };
+  });
+  const everyday = daily.reduce((s, d) => s + d.amount, 0);
 
   const upcoming = expectedBills(past, today);
   const bills = upcoming.reduce((s, b) => s + b.amount, 0);
@@ -79,6 +84,7 @@ export function forecastMonth(expenses: Expense[], today: DayKey): SpendingForec
     low: Math.round(Math.max(spent + bills, expected - spread)),
     high: Math.round(expected + spread),
     upcoming,
+    daily,
     daysUsed: days.length,
   };
 }

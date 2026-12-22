@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { TextInput } from 'react-native';
 
 import { Page } from '@/components/Page';
-import { MONO_BOLD, useTheme } from '@/components/theme';
-import { Button, Notice, Paper, Txt } from '@/components/ui';
+import { FONT_BOLD, useTheme } from '@/components/theme';
+import { Button, Notice, Sheet, Sign, Txt } from '@/components/ui';
 import { actions, useStore } from '@/data/store';
 import { toCsv } from '@/lib/csv';
 import { dayKey } from '@/lib/dates';
@@ -40,8 +40,8 @@ function Form() {
   return (
     <Page title="Settings" onClose={goBack}>
       {message && <Notice tone={message.bad ? 'bad' : 'info'}>{message.text}</Notice>}
-      <Paper style={{ gap: 12 }}>
-        <Txt bold size={18}>Monthly budget</Txt>
+      <Sheet style={{ gap: 12 }}>
+        <Sign bold size={24} role="heading" aria-level={2}>Monthly budget</Sign>
         <TextInput
           accessibilityLabel="Monthly budget in rupees"
           value={text}
@@ -49,7 +49,7 @@ function Form() {
           inputMode="decimal"
           placeholder="40,000"
           placeholderTextColor={t.soft}
-          style={{ minHeight: 56, borderWidth: 1.5, borderRadius: 8, borderColor: wrong ? t.bad : t.line, paddingHorizontal: 14, fontSize: 22, fontFamily: MONO_BOLD, color: t.ink }}
+          style={{ minHeight: 56, borderWidth: 1.5, borderRadius: 4, borderColor: wrong ? t.bad : t.line, paddingHorizontal: 14, fontSize: 24, fontFamily: FONT_BOLD, color: t.ink }}
         />
         {wrong && <Txt size={14} color={t.bad}>Enter an amount like 40,000, or leave it empty for no budget.</Txt>}
         <Button
@@ -57,10 +57,10 @@ function Form() {
           disabled={wrong || budget === saved}
           onPress={() => void run(() => actions.saveSettings({ budget }), budget ? 'Budget saved.' : 'Budget removed.', 'The budget was not saved. Try again.')}
         />
-      </Paper>
+      </Sheet>
 
-      <Paper style={{ gap: 12 }}>
-        <Txt bold size={18}>Your data</Txt>
+      <Sheet style={{ gap: 12 }}>
+        <Sign bold size={24} role="heading" aria-level={2}>Your data</Sign>
         <Txt soft>Your expenses are kept only on this device. We have no account and no server, so save a copy sometimes. It opens in Excel or Google Sheets.</Txt>
         <Button
           kind="quiet"
@@ -78,13 +78,13 @@ function Form() {
         ) : (
           <Button kind="danger" icon="delete-outline" label="Delete all expenses" disabled={expenses.length === 0} onPress={() => setAsking(true)} />
         )}
-      </Paper>
+      </Sheet>
 
-      <Paper style={{ gap: 8 }}>
-        <Txt bold size={18}>How we use AI</Txt>
+      <Sheet style={{ gap: 8 }}>
+        <Sign bold size={24} role="heading" aria-level={2}>How we use AI</Sign>
         <Txt soft>Bills are read by a model that runs on your phone. The month-end prediction and the categories also come from small models on your phone, and they learn only from your own expenses.</Txt>
         <Txt soft>Voice uses your phone’s own speech service. On many phones that means Google or Apple turns the sound into text.</Txt>
-      </Paper>
+      </Sheet>
     </Page>
   );
 }

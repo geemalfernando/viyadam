@@ -5,7 +5,7 @@ import { ActivityIndicator, Image, View } from 'react-native';
 
 import { Page } from '@/components/Page';
 import { useTheme } from '@/components/theme';
-import { Button, Notice, Txt } from '@/components/ui';
+import { Button, Notice, Sign, Txt } from '@/components/ui';
 import { actions, categoryModel, takePendingPhoto } from '@/data/store';
 import { dayKey } from '@/lib/dates';
 import { goBack } from '@/lib/goBack';
@@ -82,16 +82,16 @@ export default function Scan() {
         )
       }>
       {photo ? (
-        <Image source={{ uri: photo }} accessibilityLabel="Your bill photo" resizeMode="contain" style={{ height: 380, borderRadius: 8, backgroundColor: t.wash, opacity: busy ? 0.55 : 1 }} />
+        <Image source={{ uri: photo }} accessibilityLabel="Your bill photo" resizeMode="contain" style={{ height: 380, borderRadius: 4, backgroundColor: t.wash, opacity: busy ? 0.55 : 1 }} />
       ) : (
         <View style={{ gap: 8 }}>
-          <Txt size={20} bold>Lay the bill flat and fit all of it in the photo.</Txt>
+          <Sign bold size={30} role="heading" aria-level={2}>Lay the bill flat and fit all of it in the photo.</Sign>
           <Txt soft>We read the shop, date, items and total. The photo stays on your phone and is not saved in the app.</Txt>
         </View>
       )}
       {busy && (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color={t.carbon} />
+          <ActivityIndicator color={t.link} />
           <Txt bold>Reading your bill…</Txt>
         </View>
       )}

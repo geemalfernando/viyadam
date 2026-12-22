@@ -1,6 +1,6 @@
 # Releasing
 
-**Web app:** Vercel builds every push to `main` with `npm run build:web`.
+**Web app:** Vercel builds every push. It first runs `npm run check` (lint, types, unit tests). If one fails, nothing is deployed and the old version stays online. `main` goes to the real site, and each pull request gets its own preview link.
 
 **Android:**
 
