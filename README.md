@@ -2,7 +2,7 @@
 
 Take a photo of a bill, say what you spent, or type it. Viyadam adds it up and shows how your month is going.
 
-A web app you can install on any phone, and an Android app (APK coming, see #7). Free, no account, no bank login.
+Android app, and a web app you can install on any phone. Free, no account, no bank login.
 
 ## What it does
 
@@ -65,4 +65,4 @@ src/components  shared parts of the screens
 e2e             browser tests
 ```
 
-Every pull request runs lint, types, unit tests, the web build and browser tests. The APK build is ready in PR #15. See [docs/RELEASING.md](docs/RELEASING.md) and [docs/RESEARCH.md](docs/RESEARCH.md).
+Every pull request runs lint, types, unit tests, the web build and browser tests. A version tag builds the APK. See [docs/RELEASING.md](docs/RELEASING.md) and [docs/RESEARCH.md](docs/RESEARCH.md).
