@@ -38,6 +38,20 @@ describe('parseExpenses', () => {
     expect(read('20 for toffee and 40 for bus')).toEqual([['Toffee', 20, 'other'], ['Bus', 40, 'transport']]);
   });
 
+  it.each<[string, [string, number][]]>([
+    ['bus 50 tea 80', [['Bus', 50], ['Tea', 80]]],
+    ['බස් එකට පනහක් තේ එකට අසූවක්', [['බස්', 50], ['තේ', 80]]],
+    ['100 for bus, tea 80', [['Bus', 100], ['Tea', 80]]],
+    ['school fees 12 000', [['School fees', 12000]]],
+    ['iphone 15 case 1500', [['Iphone 15 case', 1500]]],
+    ['2 kottu 900 and 1 coke 200', [['2 kottu', 900], ['1 coke', 200]]],
+  ])('tricky: %s', (text, expected) => expect(read(text).map((d) => d.slice(0, 2))).toEqual(expected));
+
+  it('does not turn counts into prices', () => {
+    expect(read('lunch 450 for 2 people')).toEqual([['Lunch', 450, 'food']]);
+    expect(parseExpenses('500 bus 2 days ago', TODAY)).toMatchObject([{ note: 'Bus', amount: 50000, day: '2026-12-20' }]);
+  });
+
   it('reads Sinhala', () => {
     expect(read('බස් එකට රුපියල් පනහයි')).toEqual([['බස්', 50, 'transport']]);
     expect(read('කෑම දෙදාහ පන්සීයයි')).toEqual([['කෑම', 2500, 'food']]);
