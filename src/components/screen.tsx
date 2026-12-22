@@ -1,5 +1,6 @@
+import { useIsFocused } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { actions, useStore } from '@/data/store';
@@ -26,11 +27,14 @@ export function TabScreen({ title, months, side, children }: { title: string; mo
   const wide = useWide();
   const status = useStore((s) => s.status);
   const onDevice = useOnDevice();
+  // On the web, the other tabs stay behind this one. Hide them for screen readers and the Tab key
+  // too. `visibility` keeps their scroll position, `display: none` would lose it.
+  const behind = !useIsFocused() && Platform.OS === 'web';
   if (!onDevice) return null;
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
-      style={{ flex: 1, backgroundColor: t.table }}
+      style={[{ flex: 1, backgroundColor: t.table }, behind && ({ visibility: 'hidden' } as object)]}
       // Room at the end, so the "Saved, Undo" message never covers the last button.
       contentContainerStyle={{ paddingTop: insets.top + (wide ? 16 : 0), paddingBottom: 110 }}>
       <View style={{ width: '100%', maxWidth: wide ? 1040 : 560, alignSelf: 'center', paddingHorizontal: 16, gap: 14 }}>
