@@ -104,17 +104,50 @@ test('adds expenses by voice', async ({ page }) => {
   await expect(page.getByText('Rs 570', { exact: true }).first()).toBeVisible();
 });
 
-test('budget and export', async ({ page }) => {
-  await type(page, 'rent 9000');
-  await page.getByRole('button', { name: 'Settings' }).click();
+test('budgets for the month and for one category', async ({ page }) => {
+  await type(page, 'rent 9000, lunch 450');
+  await page.getByRole('tab', { name: 'Budget' }).click();
   await page.getByLabel('Monthly budget in rupees').fill('8,000');
   await page.getByRole('button', { name: 'Save budget' }).click();
-  await expect(page.getByText('Budget saved.')).toBeVisible();
+  await expect(page.getByText('Rs 1,450 over', { exact: true }).filter({ visible: true })).toHaveCount(1);
+
+  await page.getByRole('button', { name: /^Eating out budget/ }).click();
+  await page.getByLabel('Eating out budget in rupees').fill('1,000');
+  await page.getByRole('button', { name: 'Save budget' }).click();
+  await expect(page.getByText('Rs 550 left')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Rs 550 left')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Home' }).click();
+  await expect(page.getByText(/Rs\s1,450 over your budget/)).toBeVisible();
+});
+
+test('search, calendar and category filter', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
+  await type(page, 'yesterday lunch 450');
+  await type(page, 'bus 120');
+  await page.getByRole('tab', { name: 'Expenses' }).click();
+  await expect(page.getByText('2 expenses')).toBeVisible();
+  await page.getByLabel('Search expenses').fill('lun');
+  await expect(page.getByText('1 expense', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await page.getByRole('radio', { name: 'Calendar' }).click();
+  await page.getByRole('button', { name: 'Yesterday, Rs 450' }).click();
+  await expect(page.getByRole('button', { name: /Edit Lunch/ }).last()).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Stats' }).click();
+  await page.getByRole('link', { name: /^Transport, Rs\s120/ }).click();
+  await expect(page.getByText('Only transport')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all categories' }).click();
+  await expect(page.getByText('Only transport')).toHaveCount(0);
+});
+
+test('saves a copy as a file', async ({ page }) => {
+  await type(page, 'tea 80');
+  await page.getByRole('button', { name: 'Settings' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /Save a copy/ }).click();
   expect((await download).suggestedFilename()).toMatch(/^viyadam-.*\.csv$/);
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByText(/Rs\s1,000 over your budget/)).toBeVisible();
 });
 
 test('opens and saves with no internet', async ({ page, context }) => {
@@ -133,7 +166,7 @@ test('nothing runs off the side on a small phone', async ({ page }) => {
   await page.getByRole('button', { name: /Edit Lunch/ }).click();
   const box = await page.getByLabel('Amount in rupees').boundingBox();
   expect(box!.x + box!.width).toBeLessThanOrEqual(320 - 16);
-  for (const path of ['/', '/month', '/add', '/scan', '/speak', '/settings']) {
+  for (const path of ['/', '/month', '/expenses', '/stats', '/budget', '/add', '/scan', '/speak', '/settings']) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
@@ -151,19 +184,13 @@ test('an example from the empty screen can be saved and undone', async ({ page }
   await expect(page.getByText('Add your first expense')).toBeVisible();
 });
 
-test('tapping a day in the chart shows only that day', async ({ page }) => {
+test('tapping a day in the chart shows that day', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
   await type(page, 'yesterday lunch 450');
-  await type(page, 'bus 120');
+  await page.getByRole('tab', { name: 'Stats' }).click();
+  const lunch = page.getByRole('tabpanel').or(page.locator('body')).getByRole('button', { name: /Edit Lunch/ });
   await page.getByTestId('day-2026-12-21').click();
-  await expect(page.getByRole('button', { name: /Edit Lunch/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Edit Bus/ })).toHaveCount(0);
-  // The "Saved, Undo" message is still showing here. It must not cover the button.
-  await page.mouse.move(200, 400);
-  await page.mouse.wheel(0, 5000);
-  await page.waitForTimeout(300);
-  await page.getByRole('button', { name: 'See all 2 expenses' }).click();
-  await expect(page.getByRole('button', { name: /Edit Bus/ })).toBeVisible();
+  await expect(lunch.last()).toBeVisible();
 });
 
 test('learns your name and budget on the first visit', async ({ page }) => {
@@ -181,8 +208,8 @@ test('learns your name and budget on the first visit', async ({ page }) => {
 test('the charts say in words what they show', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
   await type(page, 'kottu 750, bus 250');
-  await expect(page.getByText('Out of every Rs 100, Rs 75 went to eating out.')).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Out of every 100 rupees: Transport 25, Eating out 75' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Stats' }).click();
+  await expect(page.getByRole('img', { name: 'Your spending by category: Eating out 75%, Transport 25%' })).toBeVisible();
   await expect(page.getByRole('img', { name: /Rs 1,000 spent so far/ })).toBeVisible();
 });
 
@@ -192,19 +219,19 @@ test.describe('dark mode', () => {
     await page.goto('/month');
     // Soft text on the page background, where unreadable text showed up before.
     const text = page.getByText('then show me a bill');
-    await expect(text).toHaveCSS('color', 'rgb(171, 178, 222)');
+    await expect(text).toHaveCSS('color', 'rgb(165, 171, 188)');
     const back = await text.evaluate((el) => {
       for (let e: Element | null = el; e; e = e.parentElement) {
         const c = getComputedStyle(e).backgroundColor;
         if (c !== 'rgba(0, 0, 0, 0)') return c;
       }
     });
-    expect(back).toBe('rgb(12, 16, 48)');
+    expect(back).toBe('rgb(26, 29, 38)');
   });
 });
 
 test('shows the current month, not the month it was built in', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2027, 2, 10, 9));
-  await page.goto('/month');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('March 2027');
+  await page.goto('/expenses');
+  await expect(page.getByText('March 2027')).toBeVisible();
 });

@@ -10,11 +10,11 @@ const spend = (day: string, rupees: number, category: CategoryId = 'food'): Expe
 });
 
 describe('chart data', () => {
-  it('always gives exactly 100 coins', () => {
+  it('always adds up to exactly 100', () => {
     const third = { total: 1, share: 1 / 3 };
-    const coins = shareOf100([{ id: 'food', ...third }, { id: 'transport', ...third }, { id: 'fun', ...third }]);
-    expect(coins.reduce((s, c) => s + c.coins, 0)).toBe(100);
-    expect(shareOf100([{ id: 'food', total: 1, share: 1 }])).toEqual([{ id: 'food', coins: 100 }]);
+    const percent = shareOf100([{ id: 'food', ...third }, { id: 'transport', ...third }, { id: 'fun', ...third }]);
+    expect(percent.reduce((s, c) => s + c.percent, 0)).toBe(100);
+    expect(shareOf100([{ id: 'food', total: 1, share: 1 }])).toEqual([{ id: 'food', percent: 100 }]);
   });
 
   it('starts the months at the first one with spending', () => {

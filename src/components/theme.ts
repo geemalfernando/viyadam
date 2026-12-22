@@ -2,21 +2,20 @@ import { useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
 
 /**
- * Colours come from the carbon-copy bill books used in shops here, and each one means something:
- *   book (carbon blue)  the app itself
- *   paper (white)       money already spent
+ * Calm greys for the page, so the numbers and the category colours stand out.
+ *   book (carbon blue)  the main card and the main buttons
  *   pink                not happened yet: the prediction and bills still to pay
- *   yellow              tap here. Only used on the blue
+ *   yellow              only used on the blue
  */
 const light = {
-  table: '#EDF0F7', paper: '#FFFFFF', ink: '#141B4D', soft: '#545B86', line: '#C9CEE3', wash: '#E4E8F8',
+  table: '#F4F5F9', paper: '#FFFFFF', ink: '#161A2B', soft: '#5D6478', line: '#E0E3EB', wash: '#EDF0FB',
   book: '#2233A6', onBook: '#FFFFFF', onBookSoft: '#CDD4FF', bookLine: '#5563C9', link: '#2233A6',
-  pink: '#F9CBD8', onPink: '#4A1230', pinkLine: '#D9507F', bad: '#B3202F',
+  pink: '#FCE4EB', onPink: '#4A1230', pinkLine: '#D9507F', good: '#0A7350', bad: '#B3202F',
 };
 const dark: typeof light = {
-  table: '#0C1030', paper: '#171D4A', ink: '#EEF0FF', soft: '#ABB2DE', line: '#3A4282', wash: '#232B66',
-  book: '#2233A6', onBook: '#FFFFFF', onBookSoft: '#CDD4FF', bookLine: '#5563C9', link: '#B3BFFF',
-  pink: '#5A2A48', onPink: '#FFDCE7', pinkLine: '#F08BAF', bad: '#FF9AA5',
+  table: '#101218', paper: '#1A1D26', ink: '#F2F3F7', soft: '#A5ABBC', line: '#2E3340', wash: '#272C3B',
+  book: '#2E43C0', onBook: '#FFFFFF', onBookSoft: '#D3DAFF', bookLine: '#5F70DB', link: '#A9B8FF',
+  pink: '#43212F', onPink: '#FFDCE7', pinkLine: '#F08BAF', good: '#5FD3A6', bad: '#FF9AA5',
 };
 /** The same in light and dark, because they always sit on the blue. */
 export const YELLOW = '#FFDF6B';

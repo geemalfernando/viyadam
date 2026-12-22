@@ -8,20 +8,20 @@ import type { SpendingForecast } from '@/ml/spendingModel';
 const sum = (list: Expense[]) => list.reduce((s, e) => s + e.amount, 0);
 
 /** Colours are safest for colour-blind eyes when they sit side by side in this order. */
-const COIN_ORDER: CategoryId[] = ['transport', 'food', 'education', 'fun', 'shopping', 'groceries', 'bills', 'health', 'other'];
+const SIDE_BY_SIDE: CategoryId[] = ['transport', 'food', 'education', 'fun', 'shopping', 'groceries', 'bills', 'health', 'other'];
 
 /**
- * "Out of every Rs 100": gives each category a number of coins, always 100 in total.
- * Plain rounding can end at 99 or 101, so the left-over coins go to the biggest fractions.
+ * Whole percentages that always add up to 100.
+ * Plain rounding can end at 99 or 101, so what is left goes to the biggest fractions.
  */
-export function shareOf100(shares: CategoryShare[]): { id: CategoryId; coins: number }[] {
-  const parts = shares.map((s) => ({ id: s.id, coins: Math.floor(s.share * 100), rest: (s.share * 100) % 1 }));
-  let left = 100 - parts.reduce((n, p) => n + p.coins, 0);
+export function shareOf100(shares: CategoryShare[]): { id: CategoryId; percent: number }[] {
+  const parts = shares.map((s) => ({ id: s.id, percent: Math.floor(s.share * 100), rest: (s.share * 100) % 1 }));
+  let left = 100 - parts.reduce((n, p) => n + p.percent, 0);
   for (const p of [...parts].sort((a, b) => b.rest - a.rest)) {
     if (left-- <= 0) break;
-    p.coins++;
+    p.percent++;
   }
-  return parts.sort((a, b) => COIN_ORDER.indexOf(a.id) - COIN_ORDER.indexOf(b.id)).map(({ id, coins }) => ({ id, coins }));
+  return parts.sort((a, b) => SIDE_BY_SIDE.indexOf(a.id) - SIDE_BY_SIDE.indexOf(b.id)).map(({ id, percent }) => ({ id, percent }));
 }
 
 /** The last few months, oldest first. Starts at the first month that has anything in it. */
