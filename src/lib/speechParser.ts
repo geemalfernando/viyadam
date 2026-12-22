@@ -7,12 +7,16 @@ import { readNumber } from './numberWords';
 const CURRENCY = new Set(['rs', 'rupee', 'rupees', 'lkr', 'රුපියල්', 'රුපියල', 'රු', 'bucks']);
 const CENTS = new Set(['cents', 'cent', 'ශත']);
 const JOINERS = new Set([',', ';', 'and', 'then', 'plus', 'also', 'saha', 'සහ', 'හා']);
+/** "for 2 people" and "5 kg" are counts, not prices. */
+const COUNTED = new Set(['people', 'persons', 'friends', 'kg', 'g', 'l', 'ml', 'km', 'hours', 'days', 'day', 'weeks', 'months', 'දෙනෙක්', 'දෙනාට']);
 const EACH = new Set(['each', 'බැගින්']);
 /** Words that say nothing about what was bought. */
 const FILLER = new Set([
   'i', 'we', 'spent', 'spend', 'paid', 'pay', 'bought', 'buy', 'got', 'had', 'for', 'on', 'of', 'at', 'the', 'a', 'an', 'to',
   'it', 'was', 'is', 'cost', 'costs', 'my', 'some', 'about', 'around', 'total', 'gave', 'took', 'today', 'x', 'එක', 'එකට', 'ගියා', 'දුන්නා', 'වියදම්', 'කළා', 'මම', 'අද', 'ට', 'යි',
 ]);
+
+const isFiller = (t: Token) => t.kind === 'word' && FILLER.has(t.text);
 
 type Token = { kind: 'word'; text: string } | { kind: 'amount'; value: number; marked: boolean } | { kind: 'join'; text: string };
 
@@ -21,6 +25,7 @@ function tokenise(text: string): string[] {
     text
       .normalize('NFC')
       .toLowerCase()
+      .replace(/(?<![\d.,])(\d{1,3}) 000(?![\d.,]*\d)/g, '$1000') // 12 000
       .replace(/['’]s\b/g, 's')
       .replace(/(\d)\s*\/[=-]/g, '$1 rs ') // 450/= and 450/-
       .replace(/\b(rs|lkr)\.?\s*(?=\d)/g, ' $1 ')
@@ -37,6 +42,8 @@ function takeDay(tokens: string[], today: DayKey): { tokens: string[]; day: DayK
     const i = tokens.findIndex((t, n) => t === 'day' && tokens[n + 1] === 'before' && tokens[n + 2] === 'yesterday');
     return { tokens: tokens.filter((_, n) => n < i || n > i + 2), day: shiftDay(today, -2) };
   }
+  const ago = tokens.findIndex((t, n) => /^\d{1,2}$/.test(t) && /^days?$/.test(tokens[n + 1] ?? '') && tokens[n + 2] === 'ago');
+  if (ago >= 0) return { tokens: tokens.filter((_, n) => n < ago || n > ago + 2), day: shiftDay(today, -Number(tokens[ago])) };
   if (tokens.includes('පෙරේදා')) return { tokens: tokens.filter((t) => t !== 'පෙරේදා'), day: shiftDay(today, -2) };
   if (tokens.some((t) => t === 'yesterday' || t === 'ඊයේ')) {
     return { tokens: tokens.filter((t) => t !== 'yesterday' && t !== 'ඊයේ'), day: shiftDay(today, -1) };
@@ -85,8 +92,17 @@ function applyQuantities(tokens: Token[]): Token[] {
   const out = [...tokens];
   for (let i = 0; i < out.length; i++) {
     const qty = out[i];
+    const unit = out[i + 1];
+    if (qty.kind === 'amount' && !qty.marked && unit?.kind === 'word' && COUNTED.has(unit.text)) {
+      out[i] = { kind: 'word', text: String(qty.value) };
+      continue;
+    }
     if (qty.kind !== 'amount' || qty.marked || !Number.isInteger(qty.value) || qty.value < 1 || qty.value > 50) continue;
     if (out[i + 1]?.kind !== 'word' || FILLER.has((out[i + 1] as { text: string }).text)) continue;
+    // "bus 50 tea 80" has two prices. After a name, only a small number can be a quantity ("iphone 15 case 1500").
+    let b = i - 1;
+    while (b >= 0 && isFiller(out[b])) b--;
+    if (qty.value >= 20 && out[b]?.kind === 'word') continue;
     // The price must come before the next "and" or comma, otherwise this number is a price itself.
     let j = i + 1;
     while (out[j]?.kind === 'word') j++;
@@ -120,6 +136,15 @@ export function parseExpenses(text: string, today: DayKey, source: Draft['source
   // Does the speaker say the price first ("450 for lunch") or the thing first ("lunch 450")?
   const priceFirst = !wordsIn(tokens.slice(0, spots[0]));
 
+  // "100 for bus, tea 80": when every part has its own price, read each part alone.
+  const parts = splitAtJoiners(tokens);
+  if (parts.length > 1 && parts.every((p) => p.filter((t) => t.kind === 'amount').length === 1)) {
+    return parts.flatMap((p) => {
+      const at = p.findIndex((t) => t.kind === 'amount');
+      return toDraft({ value: (p[at] as { value: number }).value, before: p.slice(0, at), after: p.slice(at + 1) });
+    });
+  }
+
   const pieces: Piece[] = spots.map((at, n) => ({
     value: (tokens[at] as { value: number }).value,
     before: priceFirst ? [] : tokens.slice(n === 0 ? 0 : spots[n - 1] + 1, at),
@@ -127,12 +152,23 @@ export function parseExpenses(text: string, today: DayKey, source: Draft['source
   }));
   if (!priceFirst) pieces[pieces.length - 1].after = tokens.slice(spots[spots.length - 1] + 1);
 
-  return pieces.flatMap(({ value, before, after }) => {
+  return pieces.flatMap(toDraft);
+
+  function toDraft({ value, before, after }: Piece): Draft[] {
     const amount = toCents(value);
     if (amount <= 0 || amount > MAX_CENTS) return [];
     const note = describe(before) || describe(after);
     return [{ note, amount, category: guessCategory(note), day, source }];
-  });
+  }
+}
+
+function splitAtJoiners(tokens: Token[]): Token[][] {
+  const parts: Token[][] = [[]];
+  for (const t of tokens) {
+    if (t.kind === 'join') parts.push([]);
+    else parts[parts.length - 1].push(t);
+  }
+  return parts.filter((p) => p.length > 0);
 }
 
 function describe(part: Token[]): string {
