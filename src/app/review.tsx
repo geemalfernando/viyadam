@@ -1,11 +1,14 @@
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { DraftEditor } from '@/components/DraftEditor';
 import { Page } from '@/components/Page';
-import { Button, IconButton, Notice, Paper, Txt } from '@/components/ui';
+import { useTheme } from '@/components/theme';
+import { Amount, Button, Icon, Notice, Sheet, Txt } from '@/components/ui';
 import { actions, useStore } from '@/data/store';
+import { category } from '@/lib/categories';
+import { dayKey, dayTitle } from '@/lib/dates';
 import type { Draft } from '@/lib/expense';
 import { goBack } from '@/lib/goBack';
 import { formatRs } from '@/lib/money';
@@ -16,16 +19,20 @@ const toRows = (drafts: Draft[]): Row[] => drafts.map((draft) => ({ key: nextKey
 
 /** Nothing is saved before the user sees it here, because photos and voice can be read wrong. */
 export default function Review() {
+  const t = useTheme();
   const drafts = useStore((s) => s.drafts);
   const hint = useStore((s) => s.draftHint);
   const items = useStore((s) => s.draftItems);
   const [rows, setRows] = useState(() => toRows(drafts));
+  const [open, setOpen] = useState<number | null>(null);
   const [split, setSplit] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   if (rows.length === 0) return <Redirect href="/month" />;
   const total = rows.reduce((s, r) => s + r.draft.amount, 0);
+  const today = dayKey(new Date());
+  const change = (key: number, draft: Draft) => setRows((all) => all.map((r) => (r.key === key ? { key, draft } : r)));
 
   async function save() {
     setSaving(true);
@@ -61,17 +68,45 @@ export default function Review() {
           }}
         />
       )}
-      {rows.map(({ key, draft }, i) => (
-        <Paper key={key}>
-          {rows.length > 1 && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: -10, marginRight: -12 }}>
-              <Txt soft size={15} style={{ flex: 1 }}>{i + 1} of {rows.length}</Txt>
-              <IconButton icon="delete-outline" label={`Remove ${draft.note || 'this one'}`} onPress={() => setRows(rows.filter((r) => r.key !== key))} />
-            </View>
-          )}
-          <DraftEditor draft={draft} onChange={(next) => setRows((all) => all.map((r) => (r.key === key ? { key, draft: next } : r)))} />
-        </Paper>
-      ))}
+      {rows.length === 1 ? (
+        <Sheet>
+          <DraftEditor key={rows[0].key} draft={rows[0].draft} onChange={(d) => change(rows[0].key, d)} />
+        </Sheet>
+      ) : (
+        <>
+          <Txt soft>Tap a line to change it.</Txt>
+          <Sheet torn style={{ paddingVertical: 8 }}>
+            {rows.map(({ key, draft }, i) => {
+              const isOpen = open === key;
+              const wrong = draft.amount === 0;
+              return (
+                <View key={key} style={i > 0 && { borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: t.line }}>
+                  <Pressable
+                    role="button"
+                    aria-expanded={isOpen}
+                    accessibilityLabel={`Change ${draft.note || 'expense without a name'}, ${formatRs(draft.amount)}`}
+                    onPress={() => setOpen(isOpen ? null : key)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
+                    <Icon name={category(draft.category).icon} color={t.link} />
+                    <View style={{ flex: 1 }}>
+                      <Txt numberOfLines={1}>{draft.note || 'No name'}</Txt>
+                      <Txt soft size={15}>{category(draft.category).label}{draft.day !== today && `, ${dayTitle(draft.day, today)}`}</Txt>
+                    </View>
+                    {wrong ? <Txt bold color={t.bad}>No amount</Txt> : <Amount cents={draft.amount} />}
+                    <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} color={t.soft} />
+                  </Pressable>
+                  {isOpen && (
+                    <View style={{ gap: 12, paddingBottom: 18 }}>
+                      <DraftEditor draft={draft} onChange={(d) => change(key, d)} />
+                      <Button kind="danger" icon="delete-outline" label="Remove this one" onPress={() => setRows(rows.filter((r) => r.key !== key))} />
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </Sheet>
+        </>
+      )}
     </Page>
   );
 }

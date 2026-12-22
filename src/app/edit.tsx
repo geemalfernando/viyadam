@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { DraftEditor } from '@/components/DraftEditor';
 import { Page } from '@/components/Page';
-import { Button, Notice, Paper } from '@/components/ui';
+import { Button, Notice, Sheet } from '@/components/ui';
 import { actions, useStore } from '@/data/store';
 import type { Expense } from '@/lib/expense';
 import { goBack } from '@/lib/goBack';
@@ -18,7 +18,6 @@ export default function Edit() {
 
 function Editor({ saved }: { saved: Expense }) {
   const [expense, setExpense] = useState(saved);
-  const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   async function run(work: Promise<void>, failed: string) {
@@ -35,22 +34,15 @@ function Editor({ saved }: { saved: Expense }) {
       title="Edit expense"
       onClose={goBack}
       footer={
-        asking ? (
-          <>
-            <Button kind="danger" icon="delete-outline" label="Yes, delete it" onPress={() => void run(actions.remove(saved.id), 'It was not deleted. Try again.')} />
-            <Button kind="quiet" label="Keep it" onPress={() => setAsking(false)} />
-          </>
-        ) : (
-          <>
-            <Button icon="check" label="Save" disabled={expense.amount === 0} onPress={() => void run(actions.update({ ...expense, note: expense.note.trim() }), 'It was not saved. Try again.')} />
-            <Button kind="danger" label="Delete" onPress={() => setAsking(true)} />
-          </>
-        )
+        <>
+          <Button icon="check" label="Save" disabled={expense.amount === 0} onPress={() => void run(actions.update({ ...expense, note: expense.note.trim() }), 'It was not saved. Try again.')} />
+          <Button kind="danger" icon="delete-outline" label="Delete" onPress={() => void run(actions.remove(saved.id), 'It was not deleted. Try again.')} />
+        </>
       }>
       {problem && <Notice tone="bad">{problem}</Notice>}
-      <Paper>
+      <Sheet>
         <DraftEditor draft={expense} onChange={setExpense} />
-      </Paper>
+      </Sheet>
     </Page>
   );
 }

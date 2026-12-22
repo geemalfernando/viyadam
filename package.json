@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo-google-fonts/familjen-grotesk": "^0.4.2",
-    "@expo-google-fonts/sometype-mono": "^0.4.2",
+    "@expo-google-fonts/stick-no-bills": "^0.4.2",
+    "@expo-google-fonts/yaldevi": "^0.4.1",
     "@expo/log-box": "^58.0.16",
     "@expo/metro-runtime": "~58.0.19",
     "@expo/ui": "~58.2.0",
@@ -60,7 +60,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "build:web": "node scripts/copy-ocr.mjs && expo export -p web && node scripts/build-sw.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check": "eslint . --max-warnings 0 && tsc --noEmit && jest --ci"
   },
   "private": true,
   "jest": {

@@ -1,15 +1,27 @@
 import { useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
 
-/** Colours come from the bill books used in shops here: white top copy, blue carbon ink. */
+/**
+ * Colours come from the carbon-copy bill books used in shops here, and each one means something:
+ *   book (carbon blue)  the app itself
+ *   paper (white)       money already spent
+ *   pink                not happened yet: the prediction and bills still to pay
+ *   yellow              tap here. Only used on the blue
+ */
 const light = {
-  desk: '#DDE5EE', paper: '#FFFFFF', ink: '#14213D', soft: '#56637D', line: '#B8C4D6',
-  carbon: '#2742C8', onCarbon: '#FFFFFF', wash: '#EBF0FB', good: '#0A7350', warn: '#A84B00', bad: '#B3212F',
+  table: '#EDF0F7', paper: '#FFFFFF', ink: '#141B4D', soft: '#545B86', line: '#C9CEE3', wash: '#E4E8F8',
+  book: '#2233A6', onBook: '#FFFFFF', onBookSoft: '#CDD4FF', bookLine: '#5563C9', link: '#2233A6',
+  pink: '#F9CBD8', onPink: '#4A1230', bad: '#B3202F',
 };
 const dark: typeof light = {
-  desk: '#0D1424', paper: '#18223A', ink: '#EAF0FC', soft: '#9FADC8', line: '#3A486A',
-  carbon: '#8EA2FF', onCarbon: '#0D1424', wash: '#22304F', good: '#5FD3A6', warn: '#FFB169', bad: '#FF8E96',
+  table: '#0C1030', paper: '#171D4A', ink: '#EEF0FF', soft: '#ABB2DE', line: '#3A4282', wash: '#232B66',
+  book: '#2233A6', onBook: '#FFFFFF', onBookSoft: '#CDD4FF', bookLine: '#5563C9', link: '#B3BFFF',
+  pink: '#5A2A48', onPink: '#FFDCE7', bad: '#FF9AA5',
 };
+/** The same in light and dark, because they always sit on the blue. */
+export const YELLOW = '#FFDF6B';
+export const ON_YELLOW = '#141B4D';
+export const PINK = '#F9CBD8';
 
 export type Theme = typeof light;
 
@@ -29,7 +41,11 @@ export function useTheme(): Theme {
   return onDevice && scheme === 'dark' ? dark : light;
 }
 
-/** Numbers use a mono font so prices line up like on a printed bill. */
-export const MONO = 'SometypeMono_500Medium';
-export const MONO_BOLD = 'SometypeMono_700Bold';
+/** Both fonts are made in Sri Lanka and have Sinhala letters too. */
+export const FONT = 'Yaldevi_500Medium';
+export const FONT_BOLD = 'Yaldevi_700Bold';
+/** Stencil letters, like the painted signs on walls. For big words and for amounts. */
+export const SIGN = 'StickNoBills_500Medium';
+export const SIGN_BOLD = 'StickNoBills_700Bold';
 export const PAGE_WIDTH = 560;
+export const WIDE = 900;
