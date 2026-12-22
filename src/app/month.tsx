@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AddButton, AddSheet } from '@/components/AddSheet';
 import { Buddy, type Mood } from '@/components/Buddy';
 import { CategoryBadge, Coins, Columns, DayBars, RunningChart, useCategoryColor } from '@/components/charts';
 import { Flash } from '@/components/Flash';
@@ -41,6 +42,7 @@ function MonthScreen() {
   const budget = useStore((s) => s.settings.budget);
   const today = dayKey(new Date());
   const [month, setMonth] = useState(monthOf(today));
+  const [adding, setAdding] = useState(false);
   const result = useMemo(() => evaluateMonth(all, month, today, budget), [all, month, today, budget]);
   const expenses = useMemo(() => all.filter((e) => monthOf(e.day) === month), [all, month]);
   const column = { width: '100%', maxWidth: wide ? 1080 : PAGE_WIDTH, alignSelf: 'center' } as const;
@@ -55,8 +57,8 @@ function MonthScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.table }}>
-      {/* Room at the end, so the "Saved, Undo" message never sits on top of the last button. */}
-      <ScrollView contentContainerStyle={{ paddingBottom: 96 }}>
+      {/* Room at the end, so the "Saved, Undo" message and the + button never sit on top of the last button. */}
+      <ScrollView contentContainerStyle={{ paddingBottom: 190 + insets.bottom }}>
         <View style={{ backgroundColor: t.book, paddingTop: insets.top, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
           <View style={column}>
             <View style={styles.top}>
@@ -96,11 +98,12 @@ function MonthScreen() {
       </ScrollView>
 
       {status === 'ready' && (
-        <View>
-          <View style={styles.flash} pointerEvents="box-none"><Flash /></View>
-          <AddBar bottom={insets.bottom} />
+        <View pointerEvents="box-none" style={[styles.floating, { paddingBottom: 16 + insets.bottom }]}>
+          <Flash />
+          <AddButton onPress={() => setAdding(true)} />
         </View>
       )}
+      <AddSheet open={adding} onClose={() => setAdding(false)} />
     </View>
   );
 }
@@ -335,7 +338,7 @@ function Start({ current, firstTime }: { current: boolean; firstTime: boolean })
       {firstTime && !name && <Welcome />}
       <View style={{ gap: 4 }}>
         <Title>Add your first expense</Title>
-        <Txt soft>Show me a bill, or just tell me. Tap one of these to see how it works.</Txt>
+        <Txt soft>Tap the + button, then show me a bill or just tell me. Or tap one of these to see how it works.</Txt>
       </View>
       {EXAMPLES.map((text) => (
         <Pressable
@@ -373,22 +376,8 @@ function Welcome() {
   );
 }
 
-function AddBar({ bottom }: { bottom: number }) {
-  const t = useTheme();
-  const each = { flex: 1, paddingHorizontal: 6 };
-  return (
-    <View style={{ backgroundColor: t.book, paddingBottom: bottom, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
-      <View style={{ width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center', flexDirection: 'row', gap: 8, padding: 12 }}>
-        <Button style={each} kind="yellow" icon="camera" label="Photo" onPress={() => router.push('/scan')} />
-        <Button style={each} kind="yellow" icon="microphone" label="Speak" onPress={() => router.push({ pathname: '/add', params: { voice: '1' } })} />
-        <Button style={each} kind="outline" icon="keyboard-outline" label="Type" onPress={() => router.push('/add')} />
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4, paddingVertical: 4 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  flash: { position: 'absolute', left: 0, right: 0, bottom: '100%' },
+  floating: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
 });

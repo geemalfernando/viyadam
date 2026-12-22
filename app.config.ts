@@ -32,6 +32,7 @@ const config: ExpoConfig = {
     'expo-sharing',
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#2233A6' }],
     // Do not set microphonePermission to false here. On Android that removes the mic for voice entry too.
+    ['expo-camera', { cameraPermission: 'Viyadam uses the camera to read your bills.', barcodeScannerEnabled: false }],
     ['expo-image-picker', { cameraPermission: 'Viyadam uses the camera to read your bills.', photosPermission: 'Viyadam opens the bill photo you choose.' }],
     ['expo-speech-recognition', { microphonePermission: 'Viyadam listens when you tap Speak.', speechRecognitionPermission: 'Viyadam turns what you say into expenses.' }],
     // Bundled = the text model is inside the APK, so bills can be read with no internet.

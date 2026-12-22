@@ -18,11 +18,13 @@ type State = {
   draftHint: string | null;
   /** The same bill as separate items, when the items add up to the total. */
   draftItems: Draft[] | null;
+  /** The bill photo, so the user can compare. It is not saved. */
+  draftPhoto: string | null;
   /** A short message on the month screen after saving or deleting. */
   flash: Flash | null;
 };
 
-const START: State = { status: 'loading', expenses: [], settings: DEFAULT_SETTINGS, drafts: [], draftHint: null, draftItems: null, flash: null };
+const START: State = { status: 'loading', expenses: [], settings: DEFAULT_SETTINGS, drafts: [], draftHint: null, draftItems: null, draftPhoto: null, flash: null };
 
 let state = START;
 const listeners = new Set<() => void>();
@@ -63,8 +65,8 @@ export const actions = {
       set({ status: 'failed' });
     }
   },
-  setDrafts(drafts: Draft[], draftHint: string | null = null, draftItems: Draft[] | null = null) {
-    set({ drafts, draftHint, draftItems });
+  setDrafts(drafts: Draft[], draftHint: string | null = null, draftItems: Draft[] | null = null, draftPhoto: string | null = null) {
+    set({ drafts, draftHint, draftItems, draftPhoto });
   },
   async addDrafts(drafts: Draft[]) {
     const now = Date.now();
@@ -76,6 +78,7 @@ export const actions = {
       drafts: [],
       draftHint: null,
       draftItems: null,
+      draftPhoto: null,
       flash: {
         id: now,
         text: added.length === 1 ? `Saved ${added[0].note || 'expense'}, ${total}` : `Saved ${added.length} expenses, ${total}`,
