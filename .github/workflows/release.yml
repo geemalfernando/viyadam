@@ -1,0 +1,38 @@
+name: Release
+
+# Push a tag like v1.0.0. It builds the APK and puts it on the Releases page,
+# where the download button on the landing page finds it.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag must match the version in package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+
+  apk:
+    needs: check
+    uses: ./.github/workflows/android-build.yml
+    secrets: inherit
+
+  publish:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: gh run download "$GITHUB_RUN_ID" --name viyadam-apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: sha256sum viyadam.apk > viyadam.apk.sha256
+      - run: gh release create "$GITHUB_REF_NAME" viyadam.apk viyadam.apk.sha256 --title "Viyadam $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
