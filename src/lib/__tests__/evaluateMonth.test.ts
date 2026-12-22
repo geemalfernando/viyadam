@@ -40,6 +40,12 @@ describe('evaluateMonth', () => {
     expect(r.perDay).toBe(100_000); // 22 days left
   });
 
+  it('keeps money aside for rent that is not paid yet', () => {
+    const rent = (day: string) => spend(day, 11000, 'bills', 'Rent');
+    const r = evaluateMonth([rent('2026-10-25'), rent('2026-11-25'), spend('2026-12-02', 8000)], '2026-12', TODAY, 4_100_000);
+    expect(r.perDay).toBe(100_000); // (41,000 - 8,000 - 11,000) / 22 days
+  });
+
   it.each([
     [30000, 'on-track'],
     [12000, 'watch'],

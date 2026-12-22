@@ -63,6 +63,23 @@ describe('parseReceipt', () => {
     expect(read('').total).toBeNull();
   });
 
+  it('reads a total that includes tax', () => {
+    expect(read('Shop\nMilk 420.00\nTotal (incl. VAT) 420.00').total).toBe(42000);
+    expect(read('Shop\nTOTAL INCL TAX 1,420.00').total).toBe(142000);
+    expect(read('Shop\nTotal Tax 50.00\nTotal 470.00').total).toBe(47000);
+  });
+
+  it('adds the service charge when it checks a restaurant bill', () => {
+    const r = read('Cafe Kumbuk\nPasta 2,000.00\nSub Total 2,000.00\nService Charge 10% 200.00\nTotal 2,200.00\nVisa 2,200.00');
+    expect(r).toMatchObject({ total: 220000, confidence: 'sure' });
+  });
+
+  it('keeps items whose name contains a payment word', () => {
+    const r = read('Shop\nCASHEW NUTS 450.00\nDATES 500G 600.00\nTotal 1,050.00');
+    expect(r.items.map((i) => i.name)).toEqual(['CASHEW NUTS', 'DATES 500G']);
+    expect(r.confidence).toBe('sure');
+  });
+
   it.each([
     ['2026-12-05', '2026-12-05'],
     ['05/12/2026', '2026-12-05'],

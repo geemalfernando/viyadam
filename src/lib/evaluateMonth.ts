@@ -19,7 +19,7 @@ export type MonthEvaluation = {
   forecast: SpendingForecast | null;
   budget: Cents | null;
   left: Cents | null;
-  /** What can be spent per day, today included, and still finish inside the budget. */
+  /** What can be spent per day, today included, and still finish inside the budget, after bills that are still to come. */
   perDay: Cents | null;
   verdict: Verdict;
   headline: string;
@@ -48,7 +48,9 @@ export function evaluateMonth(expenses: Expense[], month: MonthKey, today: DayKe
   const forecast = isCurrent && total > 0 ? forecastMonth(expenses, today) : null;
 
   const left = budget === null ? null : budget - total;
-  const perDay = isCurrent && left !== null ? Math.max(0, Math.floor(left / (length - dayNumber + 1))) : null;
+  // Rent that is not paid yet is not free to spend.
+  const stillToPay = forecast?.upcoming.reduce((s, b) => s + b.amount, 0) ?? 0;
+  const perDay = isCurrent && left !== null ? Math.max(0, Math.floor((left - stillToPay) / (length - dayNumber + 1))) : null;
 
   let verdict: Verdict;
   if (budget !== null && total > budget) verdict = 'over';
