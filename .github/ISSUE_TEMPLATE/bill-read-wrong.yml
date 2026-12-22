@@ -1,0 +1,21 @@
+name: A bill was read wrong
+description: Help us read more kinds of bills
+labels: [bill-reading]
+body:
+  - type: markdown
+    attributes:
+      value: Hide card numbers, phone numbers and names before you add a photo. This page can be seen by others.
+  - type: input
+    id: shop
+    attributes: { label: Shop }
+  - type: input
+    id: expected
+    attributes: { label: Real total on the bill }
+    validations: { required: true }
+  - type: input
+    id: got
+    attributes: { label: What the app showed }
+    validations: { required: true }
+  - type: textarea
+    id: photo
+    attributes: { label: Photo (if you can share it) }
