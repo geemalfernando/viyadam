@@ -66,7 +66,7 @@ describe('spending model', () => {
 
   it('expects a monthly bill that has not been paid yet', () => {
     const list = [spend('2026-10-05', 20000, 'bills', 'Rent'), spend('2026-11-05', 22000, 'bills', 'rent'), spend('2026-12-01', 500)];
-    expect(forecastMonth(list, '2026-12-04')!.upcoming).toEqual([{ note: 'rent', amount: 2_100_000 }]);
+    expect(forecastMonth(list, '2026-12-04')!.upcoming).toEqual([{ note: 'rent', amount: 2_100_000, day: '2026-12-05' }]);
     expect(forecastMonth([...list, spend('2026-12-04', 22000, 'bills', 'Rent')], '2026-12-04')!.upcoming).toEqual([]);
   });
 

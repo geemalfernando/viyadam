@@ -74,17 +74,15 @@ function headlineFor(
 ): string {
   switch (verdict) {
     case 'empty':
-      return x.isCurrent ? 'Nothing added yet this month.' : `Nothing was added in ${monthName(x.month)}.`;
+      return x.isCurrent ? 'Nothing here yet. What did you buy today?' : `Nothing was added in ${monthName(x.month)}.`;
     case 'over':
-      return `${rs(-x.left!)} over your budget.`;
+      return x.isCurrent ? `You are ${rs(-x.left!)} over your budget. Let’s go easy for the rest of the month.` : `You went ${rs(-x.left!)} over. It happens.`;
     case 'watch':
-      return `You will likely pass your budget by ${rs(x.forecast! - x.budget!)}.`;
+      return `Careful, you may go over your budget by ${rs(x.forecast! - x.budget!)}.`;
     case 'on-track':
-      return x.isCurrent ? `${rs(x.left!)} left in your budget.` : `You finished with ${rs(x.left!)} left.`;
+      return x.isCurrent ? `You’re doing well. ${rs(x.left!)} left in your budget.` : `Well done. You finished with ${rs(x.left!)} left.`;
     case 'no-budget':
-      return x.isCurrent && x.forecast !== null
-        ? `This month will likely end near ${rs(x.forecast)}.`
-        : 'No budget set for this month.';
+      return x.isCurrent ? 'That’s your month so far.' : 'That was your whole month.';
   }
 }
 

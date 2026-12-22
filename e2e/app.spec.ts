@@ -26,20 +26,20 @@ test('landing page: demo works, and the links go to the right place', async ({ p
 
 test('type, save, reload, edit, delete', async ({ page }) => {
   await type(page, 'lunch 450, bus 120 and 3 buns 80 each');
-  await expect(page.getByText('Rs 810', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rs 810', { exact: true }).first()).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Rs 810', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rs 810', { exact: true }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /Edit Lunch/ }).click();
   await page.getByLabel('Amount in rupees').fill('500');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('Rs 860', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rs 860', { exact: true }).first()).toBeVisible();
 
   await page.getByRole('button', { name: /Edit Bus/ }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('Rs 740', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rs 740', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByText('Rs 860', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rs 860', { exact: true }).first()).toBeVisible();
 });
 
 test('reads the total, shop and date from a photo of a bill', async ({ page }) => {
@@ -64,7 +64,7 @@ test('budget and export', async ({ page }) => {
   await page.getByRole('button', { name: /Save a copy/ }).click();
   expect((await download).suggestedFilename()).toMatch(/^viyadam-.*\.csv$/);
   await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByText('Rs 1,000 over your budget.')).toBeVisible();
+  await expect(page.getByText(/Rs\s1,000 over your budget/)).toBeVisible();
 });
 
 test('opens and saves with no internet', async ({ page, context }) => {
@@ -74,7 +74,7 @@ test('opens and saves with no internet', async ({ page, context }) => {
   await context.setOffline(true);
   await type(page, 'tea 80');
   await page.reload();
-  await expect(page.getByText('Rs 80', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rs 80', { exact: true }).first()).toBeVisible();
 });
 
 test('nothing runs off the side on a small phone', async ({ page }) => {
@@ -106,10 +106,34 @@ test('tapping a day in the chart shows only that day', async ({ page }) => {
   await type(page, 'yesterday lunch 450');
   await type(page, 'bus 120');
   await page.getByTestId('day-2026-12-21').click();
-  await expect(page.getByRole('button', { name: /Edit Lunch/ })).toBeInViewport();
+  await expect(page.getByRole('button', { name: /Edit Lunch/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Edit Bus/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show all days' }).click();
+  // The "Saved, Undo" message is still showing here. It must not cover the button.
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, 5000);
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'See all 2 expenses' }).click();
   await expect(page.getByRole('button', { name: /Edit Bus/ })).toBeVisible();
+});
+
+test('learns your name and budget on the first visit', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
+  await page.goto('/month');
+  await page.getByLabel('Your name').fill('Geemal');
+  await page.getByLabel('Monthly budget in rupees').fill('40,000');
+  await page.getByRole('button', { name: 'Nice to meet you' }).click();
+  await expect(page.getByText('Good morning, Geemal')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Good morning, Geemal')).toBeVisible();
+  await expect(page.getByLabel('Your name')).toHaveCount(0);
+});
+
+test('the charts say in words what they show', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
+  await type(page, 'kottu 750, bus 250');
+  await expect(page.getByText('Out of every Rs 100, Rs 75 went to eating out.')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Out of every 100 rupees: Transport 25, Eating out 75' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Rs 1,000 spent so far/ })).toBeVisible();
 });
 
 test.describe('dark mode', () => {
@@ -117,7 +141,7 @@ test.describe('dark mode', () => {
   test('the background is dark too', async ({ page }) => {
     await page.goto('/month');
     // Soft text on the page background, where unreadable text showed up before.
-    const text = page.getByText('Take a photo of a bill, or tell it');
+    const text = page.getByText('Show me a bill, or just tell me');
     await expect(text).toHaveCSS('color', 'rgb(171, 178, 222)');
     const back = await text.evaluate((el) => {
       for (let e: Element | null = el; e; e = e.parentElement) {

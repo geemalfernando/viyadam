@@ -2,6 +2,7 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { CategoryBadge } from '@/components/charts';
 import { DraftEditor } from '@/components/DraftEditor';
 import { Page } from '@/components/Page';
 import { useTheme } from '@/components/theme';
@@ -49,7 +50,7 @@ export default function Review() {
 
   return (
     <Page
-      title="Check it"
+      title="Does this look right?"
       onClose={goBack}
       footer={
         <>
@@ -87,7 +88,7 @@ export default function Review() {
                     accessibilityLabel={`Change ${draft.note || 'expense without a name'}, ${formatRs(draft.amount)}`}
                     onPress={() => setOpen(isOpen ? null : key)}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
-                    <Icon name={category(draft.category).icon} color={t.link} />
+                    <CategoryBadge id={draft.category} />
                     <View style={{ flex: 1 }}>
                       <Txt numberOfLines={1}>{draft.note || 'No name'}</Txt>
                       <Txt soft size={15}>{category(draft.category).label}{draft.day !== today && `, ${dayTitle(draft.day, today)}`}</Txt>
