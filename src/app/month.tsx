@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PAGE_WIDTH, useTheme } from '@/components/theme';
+import { PAGE_WIDTH, useOnDevice, useTheme } from '@/components/theme';
 import { Button, Icon, IconButton, Notice, Paper, Rule, Txt } from '@/components/ui';
 import { actions, useStore } from '@/data/store';
 import { category } from '@/lib/categories';
@@ -14,6 +14,18 @@ import type { Expense } from '@/lib/expense';
 import { formatAmount, formatRs } from '@/lib/money';
 
 export default function Month() {
+  const onDevice = useOnDevice();
+  return (
+    <>
+      <Head>
+        <title>Your month | Viyadam</title>
+      </Head>
+      {onDevice && <MonthScreen />}
+    </>
+  );
+}
+
+function MonthScreen() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const status = useStore((s) => s.status);
@@ -26,9 +38,6 @@ export default function Month() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.desk, paddingTop: insets.top }}>
-      <Head>
-        <title>Your month | Viyadam</title>
-      </Head>
       <View style={[styles.column, styles.top]}>
         <IconButton icon="chevron-left" label="Month before" onPress={() => setChosen(shiftMonth(month, -1))} />
         <Txt bold size={18} role="heading" style={{ textAlign: 'center', minWidth: 150 }}>{monthTitle(month)}</Txt>

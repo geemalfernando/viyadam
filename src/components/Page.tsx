@@ -2,12 +2,14 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PAGE_WIDTH, useTheme } from './theme';
+import { PAGE_WIDTH, useOnDevice, useTheme } from './theme';
 import { IconButton, Txt } from './ui';
 
 export function Page({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const onDevice = useOnDevice();
+  if (!onDevice) return null;
   const column = { width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center' } as const;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.desk, paddingTop: insets.top }}>
