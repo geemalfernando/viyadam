@@ -50,13 +50,15 @@ const TOTAL_LABELS: [RegExp, number][] = [
   [/^\W*t[o0]ta[l1i|](?![a-z])/i, 3],
   [/\bt[o0]ta[l1|]\b/i, 2],
 ];
-const NOT_TOTAL = /sub\s*-?\s*t[o0]ta[l1]|discount|saving|saved|tax|vat|items?\b|qty|quantity|points|gross|pieces/i;
+const NOT_TOTAL = /sub\s*-?\s*t[o0]ta[l1]|discount|saving|saved|(?<!incl[a-z.]*\s*)\b(?:tax|vat)\b|\b(no\.?\s*of\s*)?items?\b|qty|quantity|points|gross|pieces/i;
 const PAID = /\b(cash|tendered|card|visa|master|amex|paid|payment|lanka\s*qr|qr\s*pay)\b/i;
 const CHANGE = /\b(change|balance)\b/i;
 const SUBTOTAL = /sub\s*-?\s*t[o0]ta[l1]|gross/i;
+const SERVICE = /service\s*(charge|chg)|\bs\.?\s?c\.?\s*10/i;
 const DISCOUNT = /discount|saving/i;
+// Whole words only: "cash" must not hide CASHEW, "date" must not hide DATES, "card" must not hide CARDAMOM.
 const NOT_ITEM =
-  /t[o0]ta[l1]|cash|change|balance|tender|card|visa|master|amex|discount|saving|saved|tax|vat\b|\btel\b|phone|fax|invoice|receipt|bill\s*no|date|time|cashier|counter|qty|service\s*charge|amount|points|loyalty|thank|www\.|@/i;
+  /t[o0]ta[l1]|\b(cash|change|balance|tender(ed)?|card|visa|master(card)?|amex|discount|savings?|saved|tax|vat|tel|phone|fax|invoice|receipt|bill\s*no|date|time|cashier|counter|qty|service\s*charge|amount|points|loyalty|thank)\b|www\.|@/i;
 const NOT_SHOP =
   /^(tax\s*)?(invoice|receipt|bill)\b|\btel\b|phone|hotline|fax|www\.|@|welcome|date|time|cashier|^no\.?\s*\d|\b(road|rd|street|st|lane|mawatha|mw)\b|vat\s*(no|reg)|reg\s*no|customer\s*copy/i;
 
@@ -161,8 +163,10 @@ export function parseReceipt(rawRows: string[], today: DayKey): Receipt {
   const itemSum = items.reduce((sum, i) => sum + i.amount, 0);
   const discount = amountOn(rows, DISCOUNT) ?? 0;
 
+  const service = amountOn(rows, SERVICE) ?? 0;
+
   const total = labelled?.total ?? fromCash ?? null;
-  const agrees = total !== null && !!labelled && (fromCash === total || (items.length > 0 && (itemSum === total || itemSum - discount === total)));
+  const agrees = total !== null && !!labelled && (fromCash === total || (items.length > 0 && (itemSum === total || itemSum - discount + service === total)));
 
   const byShop = guessCategory(shop);
   return {
