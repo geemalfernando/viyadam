@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -106,6 +107,7 @@ function Listener() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.book, paddingTop: insets.top }}>
+      <StatusBar style="light" />
       <View style={{ flex: 1, width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 8, paddingRight: 16 }}>
           <IconButton icon="close" label="Close" color={t.onBook} onPress={goBack} />

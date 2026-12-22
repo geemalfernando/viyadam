@@ -1,5 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -100,6 +101,7 @@ function Scanner() {
   const showCamera = live && !blocked && !photo;
   return (
     <View style={{ flex: 1, backgroundColor: NIGHT }}>
+      <StatusBar style="light" />
       {showCamera && (
         <Viewfinder
           ref={camera}

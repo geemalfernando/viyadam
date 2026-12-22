@@ -14,7 +14,7 @@ export function Icon({ name, size = 22, color }: { name: string; size?: number; 
 
 type TxtProps = TextProps & { size?: number; soft?: boolean; bold?: boolean; color?: string };
 
-export function Txt({ size = 17, soft, bold, color, style, ...rest }: TxtProps) {
+export function Txt({ size = 16, soft, bold, color, style, ...rest }: TxtProps) {
   const t = useTheme();
   return (
     <Text
@@ -30,7 +30,7 @@ export function Amount({ cents, ...rest }: TxtProps & { cents: number }) {
 }
 
 /** Titles and big totals. */
-export function Title({ size = 23, ...rest }: TxtProps) {
+export function Title({ size = 19, ...rest }: TxtProps) {
   return <Txt bold role="heading" aria-level={2} size={size} {...rest} style={[{ lineHeight: Math.round(size * 1.22) }, rest.style]} />;
 }
 
@@ -116,6 +116,6 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 const styles = StyleSheet.create({
   button: { minHeight: 54, borderRadius: ROUND_SMALL, borderWidth: 1.5, paddingHorizontal: 18, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center' },
   iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  sheet: { padding: 20, borderRadius: ROUND },
+  sheet: { padding: 18, borderRadius: ROUND },
   notice: { flexDirection: 'row', gap: 10, padding: 14, borderRadius: ROUND_SMALL, alignItems: 'flex-start' },
 });

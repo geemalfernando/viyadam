@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+
+import { useTheme } from './theme';
 
 export type Mood = 'happy' | 'hello' | 'worried' | 'oops';
 
@@ -70,5 +72,15 @@ export function Buddy({ mood, size = 96, hop }: { mood: Mood; size?: number; hop
         )}
       </Svg>
     </Animated.View>
+  );
+}
+
+/** The buddy is white, so on light pages it needs its own blue corner. */
+export function BuddyBadge({ mood, hop }: { mood: Mood; hop?: number }) {
+  const t = useTheme();
+  return (
+    <View style={{ width: 76, height: 76, borderRadius: 20, backgroundColor: t.book, alignItems: 'center', justifyContent: 'center' }}>
+      <Buddy mood={mood} size={64} hop={hop} />
+    </View>
   );
 }

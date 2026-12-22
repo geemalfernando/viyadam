@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
+import type { CategoryId } from '@/lib/categories';
 import type { Draft, Expense } from '@/lib/expense';
-import { formatRs } from '@/lib/money';
+import { dayKey, monthOf, type MonthKey } from '@/lib/dates';
+import { formatRs, type Cents } from '@/lib/money';
 import { trainCategoryModel, type CategoryModel } from '@/ml/categoryModel';
 import { storage } from './storage';
 import { DEFAULT_SETTINGS, type Settings } from './types';
@@ -22,9 +24,11 @@ type State = {
   draftPhoto: string | null;
   /** A short message on the month screen after saving or deleting. */
   flash: Flash | null;
+  /** The month all tabs show. Null means the current one. */
+  month: MonthKey | null;
 };
 
-const START: State = { status: 'loading', expenses: [], settings: DEFAULT_SETTINGS, drafts: [], draftHint: null, draftItems: null, draftPhoto: null, flash: null };
+const START: State = { status: 'loading', expenses: [], settings: DEFAULT_SETTINGS, drafts: [], draftHint: null, draftItems: null, draftPhoto: null, flash: null, month: null };
 
 let state = START;
 const listeners = new Set<() => void>();
@@ -110,6 +114,9 @@ export const actions = {
       },
     });
   },
+  showMonth(month: MonthKey) {
+    set({ month: month === monthOf(dayKey(new Date())) ? null : month });
+  },
   hideFlash(id: number) {
     if (state.flash?.id === id) set({ flash: null });
   },
@@ -117,6 +124,10 @@ export const actions = {
     const settings = { ...state.settings, ...change };
     await storage.saveSettings(settings);
     set({ settings });
+  },
+  setCategoryBudget(id: CategoryId, limit: Cents | null) {
+    const { [id]: _old, ...others } = state.settings.categoryBudgets;
+    return actions.saveSettings({ categoryBudgets: limit === null ? others : { ...others, [id]: limit } });
   },
   async clear() {
     await storage.clear();

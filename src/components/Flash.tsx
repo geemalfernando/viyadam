@@ -21,7 +21,7 @@ export function Flash() {
   return (
     <View pointerEvents="box-none" accessibilityLiveRegion="polite" role="status" style={{ width: '100%', maxWidth: PAGE_WIDTH, alignSelf: 'center' }}>
       {flash && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#141B4D', paddingLeft: 16, margin: 12, borderRadius: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#262B3D', paddingLeft: 16, margin: 12, borderRadius: 14 }}>
           <Txt color="#FFFFFF" size={16} numberOfLines={2} style={{ flex: 1, paddingVertical: 12 }}>
             {failed === flash.id ? 'That did not work. Try again.' : flash.text}
           </Txt>

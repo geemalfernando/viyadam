@@ -40,4 +40,17 @@ Source: [NerdWallet](https://www.nerdwallet.com/finance/learn/best-expense-track
 | Always show what was read before saving | A wrong total is worse than one extra tap |
 | Predict the month end | A chart of the past does not help you decide today |
 
+## Screen patterns we follow
+
+From the App Store pictures of Money Manager, Kiwi Money and Monarch (December 2026). We use the common layout so people feel at home, with our own colours, fonts, words and character.
+
+| Pattern | Seen in |
+| --- | --- |
+| Tabs at the bottom | Money Manager |
+| Home with a summary and recent items | Kiwi Money |
+| List grouped by day, with day totals | Money Manager, Kiwi Money |
+| Calendar view | Money Manager |
+| Category chart with a % list | Money Manager |
+| Budget bars for each category | Monarch, Kiwi Money |
+
 What we do not have yet: bank SMS reading, Sinhala text on bills, shared budgets. See the open issues.

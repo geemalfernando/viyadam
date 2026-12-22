@@ -16,9 +16,10 @@ export default function Html({ children }: { children: ReactNode }) {
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-title" content="Viyadam" />
-        <meta name="theme-color" content="#2233A6" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F5F9" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101218" />
         <ScrollViewStyleReset />
-        <style dangerouslySetInnerHTML={{ __html: 'body{background:#EDF0F7}@media(prefers-color-scheme:dark){body{background:#0C1030}}' }} />
+        <style dangerouslySetInnerHTML={{ __html: 'body{background:#F4F5F9}@media(prefers-color-scheme:dark){body{background:#101218}}' }} />
         <script dangerouslySetInnerHTML={{ __html: REGISTER_SW }} />
         {headNodes}
       </head>
