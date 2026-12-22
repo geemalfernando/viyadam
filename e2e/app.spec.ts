@@ -19,6 +19,7 @@ test('landing page: demo works, and the links go to the right place', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('See where your month goes.');
   await page.getByLabel('Try it').fill('kottu 850 and tuk 300');
   await expect(page.locator('.total')).toContainText('Rs 1,150');
+  await expect(page.getByRole('link', { name: 'Download Android APK' })).toHaveAttribute('href', /releases\/latest\/download\/viyadam\.apk$/);
   await page.getByRole('link', { name: 'Open web app' }).first().click();
   await expect(page).toHaveURL(/\/month$/);
 });
