@@ -87,3 +87,18 @@ test('nothing runs off the side on a small phone', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
   }
 });
+
+test.describe('dark mode', () => {
+  test.use({ colorScheme: 'dark' });
+  test('the background is dark too', async ({ page }) => {
+    await page.goto('/month');
+    const screen = page.getByRole('heading', { level: 1 }).locator('xpath=../..');
+    await expect(screen).toHaveCSS('background-color', 'rgb(13, 20, 36)');
+  });
+});
+
+test('shows the current month, not the month it was built in', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 2, 10, 9));
+  await page.goto('/month');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('March 2027');
+});
