@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Draft, Expense } from '@/lib/expense';
+import { formatRs } from '@/lib/money';
 import { trainCategoryModel, type CategoryModel } from '@/ml/categoryModel';
 import { storage } from './storage';
 import { DEFAULT_SETTINGS, type Settings } from './types';
+
+export type Flash = { id: number; text: string; undo: () => Promise<void> };
 
 type State = {
   status: 'loading' | 'ready' | 'failed';
@@ -15,9 +18,11 @@ type State = {
   draftHint: string | null;
   /** The same bill as separate items, when the items add up to the total. */
   draftItems: Draft[] | null;
+  /** A short message on the month screen after saving or deleting. */
+  flash: Flash | null;
 };
 
-const START: State = { status: 'loading', expenses: [], settings: DEFAULT_SETTINGS, drafts: [], draftHint: null, draftItems: null };
+const START: State = { status: 'loading', expenses: [], settings: DEFAULT_SETTINGS, drafts: [], draftHint: null, draftItems: null, flash: null };
 
 let state = START;
 const listeners = new Set<() => void>();
@@ -65,15 +70,45 @@ export const actions = {
     const now = Date.now();
     const added = drafts.map((d, i): Expense => ({ ...d, id: newId(), createdAt: now + i }));
     await storage.put(added);
-    set({ expenses: [...state.expenses, ...added], drafts: [], draftHint: null, draftItems: null });
+    const total = formatRs(added.reduce((s, e) => s + e.amount, 0));
+    set({
+      expenses: [...state.expenses, ...added],
+      drafts: [],
+      draftHint: null,
+      draftItems: null,
+      flash: {
+        id: now,
+        text: added.length === 1 ? `Saved ${added[0].note || 'expense'}, ${total}` : `Saved ${added.length} expenses, ${total}`,
+        undo: async () => {
+          for (const e of added) await storage.remove(e.id);
+          const gone = new Set(added.map((e) => e.id));
+          set({ expenses: state.expenses.filter((e) => !gone.has(e.id)), flash: null });
+        },
+      },
+    });
   },
   async update(expense: Expense) {
     await storage.put([expense]);
     set({ expenses: state.expenses.map((e) => (e.id === expense.id ? expense : e)) });
   },
   async remove(id: string) {
+    const removed = state.expenses.find((e) => e.id === id);
+    if (!removed) return;
     await storage.remove(id);
-    set({ expenses: state.expenses.filter((e) => e.id !== id) });
+    set({
+      expenses: state.expenses.filter((e) => e.id !== id),
+      flash: {
+        id: Date.now(),
+        text: `Deleted ${removed.note || 'expense'}`,
+        undo: async () => {
+          await storage.put([removed]);
+          set({ expenses: [...state.expenses, removed], flash: null });
+        },
+      },
+    });
+  },
+  hideFlash(id: number) {
+    if (state.flash?.id === id) set({ flash: null });
   },
   async saveSettings(change: Partial<Settings>) {
     const settings = { ...state.settings, ...change };

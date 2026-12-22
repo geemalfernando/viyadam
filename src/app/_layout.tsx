@@ -1,16 +1,17 @@
-import { SometypeMono_500Medium, SometypeMono_700Bold, useFonts } from '@expo-google-fonts/sometype-mono';
+import { useFonts } from 'expo-font';
 import { getPendingResultAsync } from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
+import { FONTS } from '@/components/fonts';
 import { useTheme } from '@/components/theme';
 import { actions, keepPendingPhoto } from '@/data/store';
 
 export default function Layout() {
   const t = useTheme();
-  useFonts({ SometypeMono_500Medium, SometypeMono_700Bold });
+  useFonts(FONTS);
   useEffect(() => {
     void actions.load();
     if (Platform.OS !== 'android') return;
@@ -25,8 +26,9 @@ export default function Layout() {
 
   return (
     <>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.desk } }}>
+      {/* The top of every screen is blue. */}
+      <StatusBar style="light" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.table } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="month" />
         <Stack.Screen name="add" options={{ presentation: 'modal' }} />

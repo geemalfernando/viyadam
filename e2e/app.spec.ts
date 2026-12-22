@@ -37,8 +37,9 @@ test('type, save, reload, edit, delete', async ({ page }) => {
 
   await page.getByRole('button', { name: /Edit Bus/ }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
-  await page.getByRole('button', { name: 'Yes, delete it' }).click();
   await expect(page.getByText('Rs 740', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Rs 860', { exact: true })).toBeVisible();
 });
 
 test('reads the total, shop and date from a photo of a bill', async ({ page }) => {
@@ -88,12 +89,43 @@ test('nothing runs off the side on a small phone', async ({ page }) => {
   }
 });
 
+test('an example from the empty screen can be saved and undone', async ({ page }) => {
+  await page.goto('/month');
+  await page.getByRole('button', { name: 'lunch 450, bus 120' }).click();
+  await page.getByRole('button', { name: 'Check and save Rs 570' }).click();
+  await page.getByRole('button', { name: /Change Bus/ }).click();
+  await page.getByLabel('Amount in rupees').fill('100');
+  await page.getByRole('button', { name: 'Save Rs 550' }).click();
+  await expect(page.getByText('Saved 2 expenses, Rs 550')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Add your first expense')).toBeVisible();
+});
+
+test('tapping a day in the chart shows only that day', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
+  await type(page, 'yesterday lunch 450');
+  await type(page, 'bus 120');
+  await page.getByTestId('day-2026-12-21').click();
+  await expect(page.getByRole('button', { name: /Edit Lunch/ })).toBeInViewport();
+  await expect(page.getByRole('button', { name: /Edit Bus/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show all days' }).click();
+  await expect(page.getByRole('button', { name: /Edit Bus/ })).toBeVisible();
+});
+
 test.describe('dark mode', () => {
   test.use({ colorScheme: 'dark' });
   test('the background is dark too', async ({ page }) => {
     await page.goto('/month');
-    const screen = page.getByRole('heading', { level: 1 }).locator('xpath=../..');
-    await expect(screen).toHaveCSS('background-color', 'rgb(13, 20, 36)');
+    // Soft text on the page background, where unreadable text showed up before.
+    const text = page.getByText('Take a photo of a bill, or tell it');
+    await expect(text).toHaveCSS('color', 'rgb(171, 178, 222)');
+    const back = await text.evaluate((el) => {
+      for (let e: Element | null = el; e; e = e.parentElement) {
+        const c = getComputedStyle(e).backgroundColor;
+        if (c !== 'rgba(0, 0, 0, 0)') return c;
+      }
+    });
+    expect(back).toBe('rgb(12, 16, 48)');
   });
 });
 
