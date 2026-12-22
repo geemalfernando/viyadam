@@ -122,6 +122,13 @@ test('budgets for the month and for one category', async ({ page }) => {
   await expect(page.getByText(/Rs\s1,450 over your budget/)).toBeVisible();
 });
 
+test('tabs you left cannot be reached by a screen reader', async ({ page }) => {
+  await type(page, 'lunch 450');
+  await page.getByRole('tab', { name: 'Expenses' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Expenses');
+  await expect(page.getByRole('button', { name: 'Settings' })).toHaveCount(0); // it is on Home
+});
+
 test('search, calendar and category filter', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
   await type(page, 'yesterday lunch 450');
@@ -133,7 +140,7 @@ test('search, calendar and category filter', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear search' }).click();
   await page.getByRole('radio', { name: 'Calendar' }).click();
   await page.getByRole('button', { name: 'Yesterday, Rs 450' }).click();
-  await expect(page.getByRole('button', { name: /Edit Lunch/ }).last()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Edit Lunch/ })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Stats' }).click();
   await page.getByRole('link', { name: /^Transport, Rs\s120/ }).click();
@@ -188,9 +195,9 @@ test('tapping a day in the chart shows that day', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 22, 9));
   await type(page, 'yesterday lunch 450');
   await page.getByRole('tab', { name: 'Stats' }).click();
-  const lunch = page.getByRole('tabpanel').or(page.locator('body')).getByRole('button', { name: /Edit Lunch/ });
+  const lunch = page.getByRole('button', { name: /Edit Lunch/ });
   await page.getByTestId('day-2026-12-21').click();
-  await expect(lunch.last()).toBeVisible();
+  await expect(lunch).toBeVisible();
 });
 
 test('learns your name and budget on the first visit', async ({ page }) => {
