@@ -39,7 +39,7 @@
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.63",
+    "@playwright/test": "1.66",
     "@react-native/jest-preset": "^0.88.2",
     "@tesseract.js-data/eng": "^1.0.0",
     "@types/jest": "^30.0.0",
